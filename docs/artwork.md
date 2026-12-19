@@ -1,0 +1,27 @@
+# Artwork
+
+The built-in OpenAI image generation tool created the source illustrations for SANKH. The app serves locally packaged WebP exports. The conch symbol is a separate custom vector in [public/conch.svg](../public/conch.svg). The decorative writing in the book illustration is artwork only. The reader uses independent, referenced Unicode text.
+
+## Dashboard photograph
+
+[welcome.webp](../public/art/welcome.webp)
+
+**Generation prompt**
+
+Create one ultra-wide cinematic 3:1 horizontal still life photograph, very widescreen, a fine art editorial feature photo for an elegant Hindu spiritual companion app banner, absolutely NO text or lettering anywhere. Composition is critically asymmetric. Deep dark rich oxblood burgundy maroon seamless background across whole width, especially left. Left 52% empty, dark velvety burgundy negative space. On the RIGHT, hero object, centered at x=74%, a beautifully detailed traditional ornate antique brass Indian puja oil diya on a short flared pedestal with ONE bright teardrop flame, real cotton wick and pool of oil in the sculpted brass bowl, sharply focused warm burnished gold brass with engraved leaf details and lovely natural reflections. ENTIRE lamp and flame fit within middle 72% of frame height, room above and below. Lamp is bright against dark maroon. On the dark red tabletop around the lamp are a handful of beautiful fresh vibrant orange and deep yellow marigold blossoms with red rose petals, a few scattered loose golden petals trailing off to center; on the far right a hint of the rim of a brass tray, rich red fabric with fine gold border in gentle folds. Behind lamp out of focus hints of a few golden warm bokeh dots and soft incense smoke in the dark. Intimate dramatic Indian evening puja atmosphere, low key, delicate play of light. Masterful luxury photography, very realistic, elegant restraint, tactile materials and high contrast, not digital art, no people, no symbols.
+
+## Puja illustrations
+
+[kalash.webp](../public/art/kalash.webp) · [book.webp](../public/art/book.webp) · [diya.webp](../public/art/diya.webp) · [basket.webp](../public/art/basket.webp)
+
+**Generation prompt**
+
+A perfectly regular square 2 by 2 sprite sheet of FOUR independent small watercolor spot illustrations for a luxurious Indian heritage brand. White #ffffff seamless pure white background. Absolutely no lines, borders, lettering, labels, letters, words or panels. Each illustration fully contained, centered in its own equal quadrant, separate and isolated with 10% white margin on all sides; no overlap. Hand-painted naturalistic finely detailed Indian miniature style watercolor and colored pencil, rich saturated pigment jewel tones, subtly dimensional with very soft painterly contact shadows, exquisite and NOT cartoon. TOP LEFT quadrant: beautiful round polished golden brass Hindu kalash pot with auspicious red thread around the neck, red sacred tilak on its belly, green mango leaves fanning out from it, whole fibrous brown coconut on top, and an orange marigold at its base. TOP RIGHT quadrant: an ornate ancient open cream manuscript with delicate faint handwritten Sanskrit lines on a dark carved wooden X shaped Indian book stand, red ribbon hanging down and a small magenta pink lotus blossom on the bottom right. BOTTOM LEFT quadrant: a little lit golden brass puja diya oil lamp on a round gold offering tray with two orange marigold flowers and a tiny brass vermilion powder bowl. BOTTOM RIGHT quadrant: a natural shallow woven cane shopping basket with arch handle, filled with orange and golden marigold blossoms, tiny white flowers, one pink lotus and a few fresh green glossy leaves, a couple loose orange blooms at its base. Make each a strong, distinct silhouette, lovingly painted, warm, clear, ornate but clean at icon sizes.
+
+## Reading and welcome illustrations
+
+[lotus.webp](../public/art/lotus.webp) · [ganesha.webp](../public/art/ganesha.webp) · [temple.webp](../public/art/temple.webp) · [bell.webp](../public/art/bell.webp)
+
+**Generation prompt**
+
+A perfect square 2x2 sheet of FOUR independent naturalistic traditional Indian miniature illustrations, four equally sized squares, each illustration centered in the exact center of its own quadrant, white background #ffffff throughout. No text anywhere. No panel lines, no frames, no layout design. Each motif an isolated cutout spot illustration with whitespace surrounding it and never touching any other. TOP LEFT quadrant: finely hand painted watercolour of pink Indian lotus flower with layered pink petals, a bud and two round soft green leaves, beautiful rich muted pigment and depth, slight side angle, naturalistic. TOP RIGHT quadrant: intricate subtle sepia ochre copper INK DRAWING portrait of Hindu lord Ganesha, serene gentle eyes, large ears, detailed ornate crown, face with curved trunk in a 3/4 view toward LEFT. Only head, no arms, no hands. Exquisite fine golden etched lines, warm golden saffron monochrome on white paper, a hint of translucent light golden watercolor wash behind the drawing that fades away softly into white. BOTTOM LEFT: gold ochre delicate monochrome watercolor illustration of a serene distant sacred temple on a hazy hillside framed by trees, soft warm pale sky, sun, white fadeout all around. BOTTOM RIGHT: ornate gold Indian brass temple bell hanging on a delicate chain next to a marigold garland, naturalistic fine hand painted watercolour in rich saffron, gold and red. Extra white space all around. Intricate, calm, delicate, museum quality artworks.

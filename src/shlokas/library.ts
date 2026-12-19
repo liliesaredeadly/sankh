@@ -1,0 +1,430 @@
+import type { Lang } from '../shared'
+
+type Text = Record<Lang, string>
+type Word = Text & { sa: string }
+export interface Line {
+  sa: string
+  roman: string
+  bengali: string
+  hindi: string
+  meaning: Text & { hinglish: string }
+  words: Word[]
+}
+
+export interface Prayer {
+  id: string
+  title: Text
+  theme: Text
+  aliases: string[]
+  source: string
+  edition: Text
+  significance: Text
+  sound: Text
+  lines: Line[]
+}
+
+const text = (en: string, hi: string, bn: string): Text => ({ en, hi, bn })
+const word = (sa: string, en: string, hi: string, bn: string): Word => ({ sa, en, hi, bn })
+const line = (
+  sa: string, roman: string, bengali: string, hindi: string,
+  en: string, hi: string, bn: string, hinglish: string, words: Word[],
+): Line => ({ sa, roman, bengali, hindi, meaning: { en, hi, bn, hinglish }, words })
+
+// The Sanskrit text follows each linked edition, divided into short reading units.
+// SANKH's glosses and paraphrases are study aids, not translations by the linked publishers.
+const om = word('ॐ', 'sacred sound Om', 'प्रणव', 'প্রণব ধ্বনি')
+const obeisance = word('नमोऽस्तु', 'I offer my respects', 'प्रणाम हो', 'প্রণাম জানাই')
+const toYou = word('ते', 'to you', 'आपको', 'তোমাকে')
+const lead = word('गमय', 'lead', 'ले चलो', 'নিয়ে চলো')
+const me = word('मा', 'me', 'मुझे', 'আমাকে')
+const sarve = word('सर्वे', 'everyone', 'सब', 'সকলে')
+const peace = line('ॐ शान्तिः शान्तिः शान्तिः ॥', 'Oṃ śāntiḥ śāntiḥ śāntiḥ', 'ওঁ শান্তিঃ শান্তিঃ শান্তিঃ॥', 'ओम् शान्तिः शान्तिः शान्तिः',
+  'Om. Peace, peace, peace.', 'ॐ। शांति, शांति, शांति।', 'ওঁ। শান্তি, শান্তি, শান্তি।', 'Om. Shaanti, shaanti, shaanti.',
+  [om, word('शान्तिः × ३', 'peace, three times', 'शांति, तीन बार', 'শান্তি, তিন বার')])
+
+export const prayers: Prayer[] = [
+  {
+    id: 'vakratunda',
+    title: text('Vakratunda Mahakaya', 'वक्रतुण्ड महाकाय', 'বক্রতুণ্ড মহাকায়'),
+    theme: text('Ganesha', 'गणेश', 'গণেশ'),
+    aliases: ['vakratund mahakay', 'ganpati', 'ganapati', 'vinayaka', 'ganesh mantra', 'গণপতি', 'গণেশ মন্ত্র', 'गणपति', 'गणेश मंत्र', 'वक्रतुंड महाकाय सूर्यकोटि समप्रभ', 'bakratunda mahakaya', 'suryakoti samaprabha', 'nirvighnam kuru me deva sarva karyeshu sarvada'],
+    source: 'https://www.greenmesg.org/stotras/ganesha/vakratunda_mahakaya.php',
+    edition: text('Invocation to Ganesha', 'गणेश वंदना', 'গণেশ বন্দনা'),
+    significance: text(
+      'Many families begin a new undertaking with this prayer to Ganesha. The first half paints a picture of his presence. The second asks for a clear path through the work ahead.',
+      'कई परिवार नए काम की शुरुआत गणेश जी की इस वंदना से करते हैं। पहले उनके तेजस्वी रूप का वर्णन है, फिर काम में आने वाली बाधाएँ दूर करने की प्रार्थना है।',
+      'অনেক পরিবার নতুন কাজের শুরুতে গণেশের এই বন্দনা করেন। প্রথমে তাঁর উজ্জ্বল রূপের কথা বলা হয়েছে, তার পর কাজের সব বাধা দূর করার প্রার্থনা।',
+    ),
+    sound: text(
+      'In tuṇḍa, curl the tongue back for both ṇ and ḍ. Hold both ā sounds in mahākāya a little longer.',
+      'तुण्ड में ण और ड बोलते समय जीभ थोड़ी पीछे मोड़ें। महाकाय में दोनों आ को लंबा बोलें।',
+      'তুণ্ড বলার সময় ণ ও ড উচ্চারণে জিভ একটু পিছনে বাঁকান। মহাকায় শব্দে দুটি আ একটু টেনে বলুন।',
+    ),
+    lines: [
+      line('वक्रतुण्ड महाकाय', 'Vakratuṇḍa mahākāya', 'বক্রতুণ্ড মহাকায়', 'वक्र-तुण्ड महा-काय',
+        'O Ganesha, with your curved trunk and mighty form,',
+        'हे गणेश, आपकी सूँड़ मुड़ी हुई है और आपका स्वरूप विशाल है।',
+        'হে গণেশ, তোমার শুঁড় বাঁকা আর তোমার দেহ বিশাল।',
+        'Hey Ganesh, aapki soond mudi hui hai aur aapka roop vishal hai.',
+        [word('वक्रतुण्ड', 'curved trunk', 'मुड़ी हुई सूँड़', 'বাঁকা শুঁড়'), word('महाकाय', 'of great stature', 'विशाल शरीर वाले', 'বিশাল দেহ যাঁর')]),
+      line('सूर्यकोटि समप्रभ ।', 'Sūryakoṭi samaprabha', 'সূর্যকোটি সমপ্রভ।', 'सूर्य-कोटि सम-प्रभ',
+        'you shine as brightly as ten million suns.',
+        'आपका तेज करोड़ सूर्यों के समान है।',
+        'তোমার তেজ কোটি সূর্যের সমান।',
+        'Aapka tej karod sooryon ke samaan hai.',
+        [word('सूर्यकोटि', 'ten million suns', 'करोड़ सूर्य', 'কোটি সূর্য'), word('समप्रभ', 'equally radiant', 'समान तेज वाले', 'সমান দীপ্তি যাঁর')]),
+      line('निर्विघ्नं कुरु मे देव', 'Nirvighnaṃ kuru me deva', 'নির্বিঘ্নং কুরু মে দেব', 'निर्-विघ्नं कुरु मे देव',
+        'O Lord, keep my path free of obstacles,',
+        'हे देव, मेरे काम की बाधाएँ दूर करें।',
+        'হে দেব, আমার কাজের বাধা দূর করো।',
+        'Hey Dev, mere kaam ki baadhaayein door karein.',
+        [word('निर्विघ्नं', 'without obstacles', 'बाधा रहित', 'বাধাহীন'), word('कुरु', 'make', 'करें', 'করো'), word('मे', 'for me', 'मेरे लिए', 'আমার জন্য'), word('देव', 'O Lord', 'हे देव', 'হে দেব')]),
+      line('सर्वकार्येषु सर्वदा ॥', 'Sarvakāryeṣu sarvadā', 'সর্বকার্যেষু সর্বদা॥', 'सर्व-कार्येषु सर्वदा',
+        'in everything I do, at all times.',
+        'मेरे हर काम में, हर समय।',
+        'আমার সব কাজে, সব সময়।',
+        'Mere har kaam mein, har samay.',
+        [word('सर्वकार्येषु', 'in all tasks', 'सभी कामों में', 'সব কাজে'), word('सर्वदा', 'always', 'सदा', 'সব সময়')]),
+    ],
+  },
+  {
+    id: 'gayatri',
+    title: text('Gayatri Mantra', 'गायत्री मंत्र', 'গায়ত্রী মন্ত্র'),
+    theme: text('Savitr', 'सविता', 'সবিতা'),
+    aliases: ['savitri', 'gayathri', 'gaayatri', 'om bhur bhuvah swaha', 'om bhur bhuvah svaha', 'om bhur bhuva swaha', 'tat savitur varenyam bhargo devasya dhimahi dhiyo yo nah prachodayat', 'ओम भूर्भुवः स्वः', 'ওঁ ভূর্ভুবঃ স্বঃ'],
+    source: 'https://www.greenmesg.org/stotras/gayatri/gayatri_mantra.php',
+    edition: text('Gayatri with the opening invocation', 'आरम्भिक आह्वान सहित गायत्री', 'সূচনা মন্ত্রসহ গায়ত্রী'),
+    significance: text(
+      'The opening names three worlds. The focus then turns inward, from the light of Savitr, a solar deity, to the clarity we seek in our own thinking.',
+      'शुरू में तीन लोकों का स्मरण है। फिर सूर्य से जुड़े देवता सविता के प्रकाश का ध्यान करते हुए अपनी बुद्धि के लिए सही दिशा माँगी जाती है।',
+      'প্রথমে তিন লোকের কথা বলা হয়েছে। তার পর সূর্যদেব সবিতার আলোয় মন রেখে আমাদের বুদ্ধিকে সঠিক পথে চালনার প্রার্থনা করা হয়।',
+    ),
+    sound: text(
+      'Let the ḥ in bhuvaḥ and svaḥ end with a light breath. In dhīmahi, lengthen ī. This reading omits Vedic pitch marks.',
+      'भुवः और स्वः के अंत में हल्की साँस छोड़ें। धीमहि में ई लंबी है। यहाँ वैदिक स्वर चिह्न नहीं हैं।',
+      'ভুবঃ ও স্বঃ শেষে হালকা শ্বাস ছাড়ুন। ধীমহি শব্দে ঈ দীর্ঘ। এই পাঠে বৈদিক স্বরচিহ্ন নেই।',
+    ),
+    lines: [
+      line('ॐ भूर्भुवः स्वः', 'Oṃ bhūr bhuvaḥ svaḥ', 'ওঁ ভূর্ভুবঃ স্বঃ', 'ओम् भूर् भुवः स्वः',
+        'Om. Earth, the space between, and heaven.',
+        'ॐ। पृथ्वी, अंतरिक्ष और स्वर्ग।',
+        'ওঁ। পৃথিবী, অন্তরিক্ষ আর স্বর্গ।',
+        'Om. Dharti, antariksh aur swarg.',
+        [om, word('भूर्', 'earth', 'पृथ्वी', 'পৃথিবী'), word('भुवः', 'middle realm', 'अंतरिक्ष', 'অন্তরিক্ষ'), word('स्वः', 'heaven', 'स्वर्ग', 'স্বর্গ')]),
+      line('तत्सवितुर्वरेण्यं', 'Tat savitur vareṇyaṃ', 'তৎসবিতুর্বরেণ্যং', 'तत् सवितुर् वरेण्यं',
+        'That light of Savitr, worthy of reverence,',
+        'सविता देव का वह वंदनीय प्रकाश,',
+        'সবিতা দেবের সেই বরণীয় আলো,',
+        'Savita Dev ki woh poojaniya roshni,',
+        [word('तत्', 'that', 'वह', 'সেই'), word('सवितुर्', 'of Savitr', 'सविता देव का', 'সবিতা দেবের'), word('वरेण्यं', 'worthy of choosing', 'वरण करने योग्य', 'বরণীয়')]),
+      line('भर्गो देवस्य धीमहि', 'Bhargo devasya dhīmahi', 'ভর্গো দেবস্য ধীমহি', 'भर्गो देवस्य धीमहि',
+        'we contemplate the radiance of the divine.',
+        'हम उस देवता के तेज का ध्यान करते हैं।',
+        'আমরা সেই দেবতার জ্যোতির ধ্যান করি।',
+        'Hum us devata ke tej ka dhyaan karte hain.',
+        [word('भर्गो', 'radiance', 'तेज', 'জ্যোতি'), word('देवस्य', 'of the deity', 'देवता का', 'দেবতার'), word('धीमहि', 'we contemplate', 'हम ध्यान करें', 'আমরা ধ্যান করি')]),
+      line('धियो यो नः प्रचोदयात् ॥', 'Dhiyo yo naḥ pracodayāt', 'ধিয়ো যো নঃ প্রচোদয়াৎ॥', 'धियो यो नः प्रचोदयात्',
+        'May that light guide our understanding.',
+        'वह प्रकाश हमारी बुद्धि को प्रेरित करे।',
+        'সেই আলো আমাদের বুদ্ধিকে পথ দেখাক।',
+        'Woh roshni hamaari buddhi ko raah dikhaaye.',
+        [word('धियो', 'thoughts', 'बुद्धि को', 'চিন্তাকে'), word('यो', 'who', 'जो', 'যিনি'), word('नः', 'our', 'हमारी', 'আমাদের'), word('प्रचोदयात्', 'may inspire', 'प्रेरित करे', 'প্রেরণা দিন')]),
+    ],
+  },
+  {
+    id: 'saraswati',
+    title: text('Saraswati Namastubhyam', 'सरस्वति नमस्तुभ्यं', 'সরস্বতি নমস্তুভ্যং'),
+    theme: text('Saraswati', 'सरस्वती', 'সরস্বতী'),
+    aliases: ['sarasvati', 'saraswati mantra', 'saraswati vandana', 'সরস্বতী প্রণাম', 'সরস্বতী মন্ত্র', 'सरस्वती वंदना', 'विद्यारंभ', 'saraswati namastubhyam varade kamarupini vidyarambham karishyami siddhir bhavatu me sada'],
+    source: 'https://greenmesg.org/stotras/saraswati/saraswati_stotram.php',
+    edition: text('Saraswati Stotram, verse 5', 'सरस्वती स्तोत्र, श्लोक ५', 'সরস্বতী স্তোত্র, শ্লোক ৫'),
+    significance: text(
+      'This verse gives a student words to mark the start of learning. The speaker greets Saraswati and asks to succeed in their studies.',
+      'इस श्लोक में विद्यार्थी अध्ययन आरम्भ करने से पहले सरस्वती को प्रणाम करता है और पढ़ाई में सफलता का आशीर्वाद माँगता है।',
+      'এই শ্লোকে পড়াশোনা শুরুর সময় শিক্ষার্থী সরস্বতীকে প্রণাম করে সাফল্যের আশীর্বাদ চায়।',
+    ),
+    sound: text(
+      'Keep the final i of Sarasvati short in this direct address. In bhyaṃ, release a breath with the b and glide into ya.',
+      'यहाँ संबोधन में सरस्वति की अंतिम इ छोटी है। भ्यं में भ के साथ हवा छोड़ते हुए सीधे य बोलें।',
+      'এখানে সম্বোধনে সরস্বতি শব্দের শেষে হ্রস্ব ই। ভ্যং বলতে ভ-এর সঙ্গে হাওয়া ছেড়ে সরাসরি য-ফলায় যান।',
+    ),
+    lines: [
+      line('सरस्वति नमस्तुभ्यं वरदे कामरूपिणि ।', 'Sarasvati namas tubhyaṃ varade kāmarūpiṇi', 'সরস্বতি নমস্তুভ্যং বরদে কামরূপিণি।', 'सरस्वति नमस्-तुभ्यं वरदे काम-रूपिणि',
+        'I bow to you, Saraswati, giver of blessings, who can take any form you wish.',
+        'हे सरस्वती, वर देने वाली और मनचाहा रूप धारने वाली देवी, आपको प्रणाम।',
+        'হে সরস্বতী, তুমি বর দাও আর ইচ্ছেমতো রূপ নাও। তোমাকে প্রণাম।',
+        'Hey Saraswati, aap vardaan deti hain aur manchaaha roop leti hain. Aapko pranaam.',
+        [word('सरस्वति', 'O Saraswati', 'हे सरस्वती', 'হে সরস্বতী'), word('नमस्', 'homage', 'प्रणाम', 'প্রণাম'), word('तुभ्यं', 'to you', 'आपको', 'তোমাকে'), word('वरदे', 'giver of blessings', 'वर देने वाली', 'বরদাত্রী'), word('कामरूपिणि', 'taking any desired form', 'मनचाहा रूप लेने वाली', 'ইচ্ছামতো রূপধারিণী')]),
+      line('विद्यारम्भं करिष्यामि सिद्धिर्भवतु मे सदा ॥५॥', 'Vidyārambhaṃ kariṣyāmi siddhir bhavatu me sadā', 'বিদ্যারম্ভং করিষ্যামি সিদ্ধির্ভবতু মে সদা॥৫॥', 'विद्या-आरम्भं करिष्यामि सिद्धिर् भवतु मे सदा',
+        'I am about to begin my studies. May I always find success.',
+        'मैं पढ़ाई शुरू करने जा रहा हूँ। मुझे सदा सफलता मिले।',
+        'আমি পড়াশোনা শুরু করতে চলেছি। আমি যেন সব সময় সফল হই।',
+        'Meri padhaai shuru hone waali hai. Mujhe hamesha safalta mile.',
+        [word('विद्यारम्भं', 'start of study', 'पढ़ाई का आरम्भ', 'বিদ্যার শুরু'), word('करिष्यामि', 'I will do', 'मैं करूँगा', 'আমি করব'), word('सिद्धिर्', 'success', 'सफलता', 'সাফল্য'), word('भवतु', 'may it be', 'हो', 'হোক'), word('मे', 'for me', 'मुझे', 'আমার'), word('सदा', 'always', 'हमेशा', 'সর্বদা')]),
+    ],
+  },
+  {
+    id: 'shantakaram',
+    title: text('Shantakaram Bhujagashayanam', 'शान्ताकारं भुजगशयनं', 'শান্তাকারং ভুজগশয়নং'),
+    theme: text('Vishnu', 'विष्णु', 'বিষ্ণু'),
+    aliases: ['vishnu mantra', 'vishnu dhyanam', 'shantakaram bhujagasayanam padmanabham suresham', 'shantakaram bhujagashayanam padmanabham suresham', 'narayana', 'नारायण', 'নারায়ণ', 'शांताकारं', 'satyanarayana'],
+    source: 'https://www.greenmesg.org/stotras/vishnu/shantakaram_bhujagashayanam.php',
+    edition: text('Meditation on Vishnu', 'विष्णु ध्यान', 'বিষ্ণুর ধ্যান'),
+    significance: text(
+      'This meditation builds a mental image of Vishnu, from the serpent on which he rests to the lotus at his navel. The final line turns that image into a personal act of reverence.',
+      'इस ध्यान में शेषनाग पर विश्राम करते विष्णु और उनकी नाभि के कमल की छवि उभरती है। अंत में भक्त उस रूप को प्रणाम करता है।',
+      'এই ধ্যানে সাপের উপর শায়িত বিষ্ণু আর তাঁর নাভির পদ্ম চোখের সামনে ভেসে ওঠে। শেষ পঙ্‌ক্তিতে ভক্ত সেই রূপকে প্রণাম করেন।',
+    ),
+    sound: text(
+      'In śāntākāraṃ, give each ā equal length. In viṣṇuṃ, curl the tongue slightly back for ṣ and ṇ.',
+      'शान्ताकारं में हर आ को बराबर खींचें। विष्णुं में ष और ण के लिए जीभ थोड़ी पीछे मोड़ें।',
+      'শান্তাকারং শব্দে প্রতিটি আ সমান টানুন। বিষ্ণুং শব্দে ষ আর ণ বলার সময় জিভ একটু পিছনে বাঁকান।',
+    ),
+    lines: [
+      line('शान्ताकारं भुजगशयनं पद्मनाभं सुरेशं', 'Śāntākāraṃ bhujagaśayanaṃ padmanābhaṃ sureśaṃ', 'শান্তাকারং ভুজগশয়নং পদ্মনাভং সুরেশং', 'शान्ता-कारं भुजग-शयनं पद्म-नाभं सुरेशं',
+        'Serene lord of the gods, resting on a serpent, a lotus rising from your navel,',
+        'आप शांत स्वरूप वाले, सर्प पर शयन करने वाले, नाभि में कमल धारण करने वाले देवों के स्वामी हैं।',
+        'তুমি দেবতাদের প্রভু। তোমার রূপ শান্ত, তুমি সাপের উপর শুয়ে আছ আর তোমার নাভিতে পদ্ম।',
+        'Aap shaant hain, sarp par lete hain, aapki naabhi mein kamal hai. Aap devon ke swaami hain.',
+        [word('शान्ताकारं', 'serene in form', 'शांत रूप', 'শান্ত মূর্তি'), word('भुजगशयनं', 'resting on a serpent', 'सर्प पर शयन करने वाले', 'সর্পশায়ী'), word('पद्मनाभं', 'lotus at the navel', 'नाभि में कमल वाले', 'পদ্মনাভ'), word('सुरेशं', 'lord of the gods', 'देवों के स्वामी', 'দেবতাদের প্রভু')]),
+      line('विश्वाधारं गगनसदृशं मेघवर्णं शुभाङ्गम् ।', 'Viśvādhāraṃ gaganasadṛśaṃ meghavarṇaṃ śubhāṅgam', 'বিশ্বাধারং গগনসদৃশং মেঘবর্ণং শুভাঙ্গম্।', 'विश्वाधारं गगन-सदृशं मेघ-वर्णं शुभाङ्गम्',
+        'you sustain the universe, vast as the sky, cloud-coloured and auspicious in form.',
+        'आप जगत के आधार हैं, आकाश जैसे विशाल, बादल के रंग वाले और शुभ स्वरूप हैं।',
+        'তুমি জগতের আশ্রয়, আকাশের মতো বিশাল। তোমার রং মেঘের মতো আর রূপ মঙ্গলময়।',
+        'Aap jagat ke aadhaar hain, aakaash jaise vishaal, baadal ke rang ke aur shubh roop waale.',
+        [word('विश्वाधारं', 'support of the universe', 'जगत के आधार', 'বিশ্বের আশ্রয়'), word('गगनसदृशं', 'like the sky', 'आकाश के समान', 'আকাশের মতো'), word('मेघवर्णं', 'cloud-coloured', 'मेघ के रंग वाले', 'মেঘের রঙের'), word('शुभाङ्गम्', 'of auspicious form', 'शुभ अंगों वाले', 'মঙ্গলময় দেহ')]),
+      line('लक्ष्मीकान्तं कमलनयनं योगिभिर्ध्यानगम्यं', 'Lakṣmīkāntaṃ kamalanayanaṃ yogibhir dhyānagamyaṃ', 'লক্ষ্মীকান্তং কমলনয়নং যোগিভির্ধ্যানগম্যং', 'लक्ष्मी-कान्तं कमल-नयनं योगिभिर् ध्यान-गम्यं',
+        'Beloved of Lakshmi, lotus-eyed, you are known to yogis through meditation.',
+        'कमल जैसे नेत्रों वाले लक्ष्मी के प्रिय, योगी आपको ध्यान से पाते हैं।',
+        'লক্ষ্মীর প্রিয়, তোমার চোখ পদ্মের মতো। যোগীরা ধ্যানে তোমাকে পান।',
+        'Lakshmi ke priya, aapki aankhen kamal jaisi hain. Yogi aapko dhyaan se paate hain.',
+        [word('लक्ष्मीकान्तं', 'beloved of Lakshmi', 'लक्ष्मी के प्रिय', 'লক্ষ্মীর প্রিয়'), word('कमलनयनं', 'lotus-eyed', 'कमल जैसे नेत्र', 'পদ্মের মতো চোখ'), word('योगिभिर्', 'by yogis', 'योगियों द्वारा', 'যোগীদের দ্বারা'), word('ध्यानगम्यं', 'reached in meditation', 'ध्यान से प्राप्त', 'ধ্যানে যাঁকে পাওয়া যায়')]),
+      line('वन्दे विष्णुं भवभयहरं सर्वलोकैकनाथम् ॥', 'Vande viṣṇuṃ bhavabhayaharaṃ sarvalokaikanātham', 'বন্দে বিষ্ণুং ভবভয়হরং সর্বলোকৈকনাথম্॥', 'वन्दे विष्णुं भव-भय-हरं सर्व-लोकैक-नाथम्',
+        'I bow to Vishnu, who lifts the fear of worldly existence, the one lord of all worlds.',
+        'संसार का भय दूर करने वाले, सभी लोकों के एकमात्र स्वामी विष्णु को मैं प्रणाम करता हूँ।',
+        'সংসারের ভয় যিনি দূর করেন, সব লোকের একমাত্র প্রভু সেই বিষ্ণুকে আমি প্রণাম করি।',
+        'Sansaar ka dar door karne waale, sabhi lokon ke ekmatra swaami Vishnu ko mera pranaam.',
+        [word('वन्दे', 'I bow', 'मैं प्रणाम करता हूँ', 'প্রণাম করি'), word('विष्णुं', 'to Vishnu', 'विष्णु को', 'বিষ্ণুকে'), word('भवभयहरं', 'remover of worldly fear', 'संसार का डर दूर करने वाले', 'সংসারের ভয় হরণকারী'), word('सर्वलोकैकनाथम्', 'sole lord of all worlds', 'सभी लोकों के एक स्वामी', 'সব লোকের একমাত্র প্রভু')]),
+    ],
+  },
+  {
+    id: 'mahamrityunjaya',
+    title: text('Mahamrityunjaya Mantra', 'महामृत्युंजय मंत्र', 'মহামৃত্যুঞ্জয় মন্ত্র'),
+    theme: text('Shiva', 'शिव', 'শিব'),
+    aliases: ['maha mrityunjay', 'mahamrityunjay', 'mahamrutyunjaya', 'maha mrityunjaya mantra', 'rudra', 'रुद्र', 'রুদ্র', 'om tryambakam yajamahe sugandhim pushtivardhanam urvarukamiva bandhanan mrityor mukshiya maamritat', 'महामृत्युञ्जय', 'ओम त्र्यंबकं यजामहे'],
+    source: 'https://www.greenmesg.org/stotras/vedas/rigveda/mandala7/sukta59/rudra-om_tryambakam_yajamahe.php',
+    edition: text('Rigveda 7.59.12 with opening Om', 'ऋग्वेद ७.५९.१२, आरम्भ में ॐ सहित', 'ঋগ্বেদ ৭.৫৯.১২, শুরুতে ওঁ সহ'),
+    significance: text(
+      'The prayer to Rudra pictures a ripe cucumber coming loose from its vine. That familiar image expresses the wish to be released from the bonds of death.',
+      'रुद्र की इस प्रार्थना में पके खीरे के बेल से अलग होने की उपमा है। इसी तरह मृत्यु के बंधन से मुक्ति की कामना की गई है।',
+      'রুদ্রের কাছে এই প্রার্থনায় পাকা শসা লতা থেকে আলগা হওয়ার ছবি আছে। তেমনি মৃত্যুর বাঁধন থেকে মুক্তি চাওয়া হয়েছে।',
+    ),
+    sound: text(
+      'In puṣṭi, keep ṣ and ṭ together. Hold the ī in mukṣīya. Learn the traditional Vedic accents with a teacher.',
+      'पुष्टि में ष और ट को साथ बोलें। मुक्षीय में ई को लंबा बोलें। वैदिक स्वर गुरु से सीखें।',
+      'পুষ্টি শব্দে ষ আর ট একসঙ্গে বলুন। মুক্ষীয় শব্দে ঈ দীর্ঘ করুন। বৈদিক স্বর গুরুর কাছে শিখুন।',
+    ),
+    lines: [
+      line('ॐ त्र्यम्बकं यजामहे', 'Oṃ tryambakaṃ yajāmahe', 'ওঁ ত্র্যম্বকং যজামহে', 'ओम् त्र्यम्बकं यजामहे',
+        'Om. We worship the three-eyed one,', 'ॐ। हम तीन नेत्रों वाले की उपासना करते हैं।', 'ওঁ। আমরা ত্রিনয়নের উপাসনা করি।', 'Om. Hum teen netron waale ki upaasana karte hain.',
+        [om, word('त्र्यम्बकं', 'three-eyed one', 'तीन नेत्रों वाले', 'ত্রিনয়ন'), word('यजामहे', 'we worship', 'हम पूजा करते हैं', 'আমরা পূজা করি')]),
+      line('सुगन्धिं पुष्टिवर्धनम् ।', 'Sugandhiṃ puṣṭivardhanam', 'সুগন্ধিং পুষ্টিবর্ধনম্।', 'सुगन्धिं पुष्टि-वर्धनम्',
+        'the fragrant one who helps life flourish.', 'जो सुगंधित हैं और पोषण बढ़ाते हैं।', 'যিনি সুগন্ধময়, যিনি পুষ্টি বাড়ান।', 'Jo sugandhit hain aur poshan badhaate hain.',
+        [word('सुगन्धिं', 'fragrant', 'सुगंधित', 'সুগন্ধময়'), word('पुष्टिवर्धनम्', 'increasing nourishment', 'पोषण बढ़ाने वाले', 'পুষ্টি বাড়ান যিনি')]),
+      line('उर्वारुकमिव बन्धनान्', 'Urvārukam iva bandhanān', 'উর্বারুকমিব বন্ধনান্', 'उर्वारुकम् इव बन्धनान्',
+        'As a ripe cucumber comes away from its stem,', 'जैसे पका खीरा बेल के बंधन से अलग होता है,', 'যেমন পাকা শসা লতার বাঁধন থেকে ছুটে যায়,', 'Jaise paka kheera bel ke bandhan se alag hota hai,',
+        [word('उर्वारुकम्', 'cucumber', 'खीरा', 'শসা'), word('इव', 'like', 'जैसे', 'যেমন'), word('बन्धनान्', 'from its bond', 'बंधन से', 'বন্ধন থেকে')]),
+      line('मृत्योर्मुक्षीय मामृतात् ॥', 'Mṛtyor mukṣīya māmṛtāt', 'মৃত্যোর্মুক্ষীয় মামৃতাৎ॥', 'मृत्योर् मुक्षीय मामृतात्',
+        'may I be freed from death and stay joined to immortality.', 'मुझे मृत्यु से मुक्ति मिले और अमृतत्व से मेरा नाता बना रहे।', 'মৃত্যু থেকে যেন মুক্ত হই, অমৃতের সঙ্গে যেন আমার যোগ থাকে।', 'Mujhe mrityu se mukti mile aur amritatva se mera naata bana rahe.',
+        [word('मृत्योर्', 'from death', 'मृत्यु से', 'মৃত্যু থেকে'), word('मुक्षीय', 'may I be freed', 'मुझे मुक्ति मिले', 'যেন মুক্ত হই'), word('मा', 'not', 'नहीं', 'নয়'), word('अमृतात्', 'from immortality', 'अमरता से', 'অমরত্ব থেকে')]),
+    ],
+  },
+  {
+    id: 'sarva-mangala',
+    title: text('Sarva Mangala Mangalye', 'सर्वमङ्गलमाङ्गल्ये', 'সর্বমঙ্গলমাঙ্গল্যে'),
+    theme: text('Durga', 'दुर्गा', 'দুর্গা'),
+    aliases: ['devi', 'gauri', 'narayani', 'sarva mangala mangalye shive sarvartha sadhike sharanye tryambake gauri narayani namostute', 'सर्वमंगल मांगल्ये', 'सर्वमंगलमांगल्ये', 'सर्व मंगल मांगल्ये', 'সর্বমঙ্গল মঙ্গল্যে', 'দেবী', 'देवी'],
+    source: 'https://www.greenmesg.org/stotras/durga/sarvamangala_mangalye.php',
+    edition: text('Devi Mahatmyam, chapter 11', 'देवी माहात्म्य, अध्याय ११', 'দেবীমাহাত্ম্য, অধ্যায় ১১'),
+    significance: text(
+      'The speaker calls the Goddess by several names in a single breath. Each brings a different quality to mind, from good fortune to the comfort of refuge.',
+      'एक ही श्लोक में देवी के कई नाम आते हैं। हर नाम उनके किसी गुण की याद दिलाता है, जैसे मंगल करना और आश्रय देना।',
+      'একটি শ্লোকেই দেবীকে নানা নামে ডাকা হয়েছে। প্রতিটি নাম তাঁর আলাদা গুণ মনে করায়, যেমন মঙ্গল করা বা আশ্রয় দেওয়া।',
+    ),
+    sound: text(
+      'In maṅgala, join ṅ and g as in the middle of “finger”. Let the first ā in māṅgalye ring longer.',
+      'मङ्गल में ङ और ग साथ बोलें। माङ्गल्ये का पहला आ थोड़ा खींचें।',
+      'মঙ্গল শব্দে ঙ আর গ একসঙ্গে বলুন। মাঙ্গল্যে শব্দে প্রথম আ একটু টানুন।',
+    ),
+    lines: [
+      line('सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके ।', 'Sarvamaṅgalamāṅgalye śive sarvārthasādhike', 'সর্বমঙ্গলমাঙ্গল্যে শিবে সর্বার্থসাধিকে।', 'सर्व-मंगल-मांगल्ये शिवे सर्वार्थ-साधिके',
+        'O source of all good fortune, auspicious one who fulfils every aim,',
+        'हे सब मंगलों की मंगलमयी देवी, आप कल्याण करती हैं और हर उद्देश्य पूरा करती हैं।',
+        'হে দেবী, তুমি সব মঙ্গলের উৎস। তুমি কল্যাণ করো আর সকল উদ্দেশ্য পূরণ করো।',
+        'Hey Devi, aap har mangal ka mool hain. Aap kalyaan karti hain aur har uddeshya poora karti hain.',
+        [word('सर्वमङ्गलमाङ्गल्ये', 'source of all good fortune', 'सब मंगलों की मंगलमयी', 'সব মঙ্গলের উৎস'), word('शिवे', 'auspicious one', 'कल्याणकारी', 'কল্যাণময়ী'), word('सर्वार्थसाधिके', 'who fulfils all aims', 'सब उद्देश्य पूरे करने वाली', 'সকল উদ্দেশ্য পূরণ করেন যিনি')]),
+      line('शरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते ॥', 'Śaraṇye tryambake gauri nārāyaṇi namo’stu te', 'শরণ্যে ত্র্যম্বকে গৌরি নারায়ণি নমোঽস্তু তে॥', 'शरण्ये त्र्यम्बके गौरि नारायणि नमोस्तु ते',
+        'you offer shelter. Three-eyed Gauri, Narayani, I bow to you.',
+        'शरण देने वाली, तीन नेत्रों वाली गौरी, नारायणी, आपको प्रणाम।',
+        'আশ্রয়দাত্রী, ত্রিনয়নী গৌরী, নারায়ণী, তোমাকে প্রণাম।',
+        'Sharan dene waali, teen netron waali Gauri, Narayani, aapko pranaam.',
+        [word('शरण्ये', 'giver of refuge', 'शरण देने वाली', 'আশ্রয়দাত্রী'), word('त्र्यम्बके', 'three-eyed one', 'तीन नेत्रों वाली', 'ত্রিনয়নী'), word('गौरि', 'O Gauri', 'हे गौरी', 'হে গৌরী'), word('नारायणि', 'O Narayani', 'हे नारायणी', 'হে নারায়ণী'), obeisance, toYou]),
+    ],
+  },
+  {
+    id: 'mahalakshmi',
+    title: text('Mahalakshmi Ashtakam · 1', 'महालक्ष्मी अष्टकम् · १', 'মহালক্ষ্মী অষ্টকম্ · ১'),
+    theme: text('Lakshmi', 'लक्ष्मी', 'লক্ষ্মী'),
+    aliases: ['laxmi', 'mahalaxmi ashtakam', 'lakshmi mantra', 'namastestu mahamaye sripithe surapujite', 'নমস্তেস্তু মহামায়ে', 'नमस्तेस्तु महामाये'],
+    source: 'https://greenmesg.org/stotras/lakshmi/mahalakshmi_ashtakam.php',
+    edition: text('Mahalakshmi Ashtakam, opening verse', 'महालक्ष्मी अष्टकम् का पहला श्लोक', 'মহালক্ষ্মী অষ্টকমের প্রথম শ্লোক'),
+    significance: text(
+      'This first verse of an eight-verse hymn greets Mahalakshmi. It invites the reader to picture her through three objects she holds, a conch, a discus and a mace.',
+      'आठ श्लोकों के इस स्तोत्र की शुरुआत महालक्ष्मी के वंदन से होती है। उनके हाथों के शंख, चक्र और गदा से उनका रूप मन में उभरता है।',
+      'আট শ্লোকের স্তোত্রটির শুরু মহালক্ষ্মীর বন্দনা দিয়ে। তাঁর হাতের শঙ্খ, চক্র আর গদা মনে আনলে তাঁর রূপ ভেসে ওঠে।',
+    ),
+    sound: text(
+      'The sign ऽ marks a missing a. In namaste’stu, move directly from te to stu.',
+      'ऽ का अर्थ है कि अ लुप्त है। नमस्तेऽस्तु में ते के बाद सीधे स्तु कहें।',
+      'ঽ চিহ্নে অ লোপ পেয়েছে। নমস্তেঽস্তু শব্দে তে-এর পর সরাসরি স্তু বলুন।',
+    ),
+    lines: [
+      line('नमस्तेऽस्तु महामाये श्रीपीठे सुरपूजिते ।', 'Namaste’stu mahāmāye śrīpīṭhe surapūjite', 'নমস্তেঽস্তু মহামায়ে শ্রীপীঠে সুরপূজিতে।', 'नमस्तेस्तु महामाये श्री-पीठे सुर-पूजिते',
+        'I bow to you, Mahamaya, seated at Shri Pitha and honoured by the gods.',
+        'श्रीपीठ में विराजने वाली, देवताओं से पूजित महामाया, आपको प्रणाम।',
+        'শ্রীপীঠে বিরাজ করো, দেবতারা তোমার পূজা করেন। হে মহামায়া, তোমাকে প্রণাম।',
+        'Shripeeth mein viraajne waali Mahamaya, devta aapki pooja karte hain. Aapko pranaam.',
+        [word('नमस्तेऽस्तु', 'I bow to you', 'आपको प्रणाम', 'তোমাকে প্রণাম'), word('महामाये', 'O Mahamaya', 'हे महामाया', 'হে মহামায়া'), word('श्रीपीठे', 'at Shri Pitha', 'श्रीपीठ में', 'শ্রীপীঠে'), word('सुरपूजिते', 'honoured by gods', 'देवताओं से पूजित', 'দেবতাদের পূজিতা')]),
+      line('शङ्खचक्रगदाहस्ते महालक्ष्मि नमोऽस्तुते ॥१॥', 'Śaṅkhacakragadāhaste mahālakṣmi namo’stute', 'শঙ্খচক্রগদাহস্তে মহালক্ষ্মি নমোঽস্তুতে॥১॥', 'शंख-चक्र-गदा-हस्ते महालक्ष्मि नमोस्तु ते',
+        'Mahalakshmi, holding a conch, a discus and a mace, I bow to you.',
+        'हाथों में शंख, चक्र और गदा धारण करने वाली महालक्ष्मी, आपको प्रणाम।',
+        'তোমার হাতে শঙ্খ, চক্র আর গদা। হে মহালক্ষ্মী, তোমাকে প্রণাম।',
+        'Haathon mein shankh, chakra aur gada dhaaran karne waali Mahalakshmi, aapko pranaam.',
+        [word('शङ्ख', 'conch', 'शंख', 'শঙ্খ'), word('चक्र', 'discus', 'चक्र', 'চক্র'), word('गदा', 'mace', 'गदा', 'গদা'), word('हस्ते', 'in hand', 'हाथ में', 'হাতে'), word('महालक्ष्मि', 'O Mahalakshmi', 'हे महालक्ष्मी', 'হে মহালক্ষ্মী'), obeisance, toYou]),
+    ],
+  },
+  {
+    id: 'asato-ma',
+    title: text('Asato Ma Sadgamaya', 'असतो मा सद्गमय', 'অসতো মা সদ্গময়'),
+    theme: text('Peace', 'शांति', 'শান্তি'),
+    aliases: ['shanti mantra', 'shanti path', 'asatoma sadgamaya', 'asato ma sadgamay', 'om shanti shanti shanti', 'tamaso ma jyotirgamaya mrityor ma amritam gamaya', 'शांति मंत्र', 'शान्ति मन्त्र', 'শান্তি মন্ত্র', 'শান্তিপাঠ', 'ओम असतो मा', 'ওঁ অসতো মা'],
+    source: 'https://www.greenmesg.org/stotras/vedas/om_asato_ma_sadgamaya.php',
+    edition: text('Asato Ma with the closing peace prayer', 'असतो मा, अंत में शांति पाठ सहित', 'শেষে শান্তিপাঠসহ অসতো মা'),
+    significance: text(
+      'The request to be led is repeated three times. Darkness and light give a familiar shape to a wish for understanding. This recitation closes with a prayer for peace.',
+      'तीन बार राह दिखाने की प्रार्थना है। अंधकार से प्रकाश की ओर जाने की छवि समझ पाने की इच्छा को व्यक्त करती है। अंत में शांति की कामना है।',
+      'তিন বার পথ দেখানোর প্রার্থনা আছে। অন্ধকার থেকে আলোয় যাওয়ার ছবিতে বোঝার আকাঙ্ক্ষা ফুটে ওঠে। শেষে শান্তি কামনা করা হয়।',
+    ),
+    sound: text(
+      'Hold the long ā in mā. In śāntiḥ, let a small breath follow the final i.',
+      'मा में आ को लंबा बोलें। शान्तिः में अंतिम इ के बाद हल्की साँस छोड़ें।',
+      'মা শব্দে আ একটু টানুন। শান্তিঃ শব্দের শেষে ই-এর পর হালকা শ্বাস ছাড়ুন।',
+    ),
+    lines: [
+      line('ॐ असतो मा सद्गमय ।', 'Oṃ asato mā sad gamaya', 'ওঁ অসতো মা সদ্গময়।', 'ओम् असतो मा सद्-गमय',
+        'Om. Lead me from the unreal to the real.', 'ॐ। मुझे असत्य से सत्य की ओर ले चलो।', 'ওঁ। আমাকে অসত্য থেকে সত্যের দিকে নিয়ে চলো।', 'Om. Mujhe asatya se satya ki or le chalo.',
+        [om, word('असतो', 'from the unreal', 'असत्य से', 'অসত্য থেকে'), me, word('सद्', 'to the real', 'सत्य की ओर', 'সত্যের দিকে'), lead]),
+      line('तमसो मा ज्योतिर्गमय ।', 'Tamaso mā jyotir gamaya', 'তমসো মা জ্যোতির্গময়।', 'तमसो मा ज्योतिर्-गमय',
+        'Guide me out of darkness into light.', 'मुझे अंधकार से प्रकाश की ओर ले चलो।', 'আমাকে অন্ধকার থেকে আলোয় নিয়ে চলো।', 'Mujhe andhere se roshni ki or le chalo.',
+        [word('तमसो', 'from darkness', 'अंधकार से', 'অন্ধকার থেকে'), me, word('ज्योतिर्', 'to light', 'प्रकाश की ओर', 'আলোয়'), lead]),
+      line('मृत्योर्मा अमृतं गमय ।', 'Mṛtyor mā amṛtaṃ gamaya', 'মৃত্যোর্মা অমৃতং গময়।', 'मृत्योर् मा अमृतं गमय',
+        'Lead me beyond death to immortality.', 'मुझे मृत्यु से अमरता की ओर ले चलो।', 'আমাকে মৃত্যু থেকে অমরত্বের দিকে নিয়ে চলো।', 'Mujhe mrityu se amarta ki or le chalo.',
+        [word('मृत्योर्', 'from death', 'मृत्यु से', 'মৃত্যু থেকে'), me, word('अमृतं', 'to immortality', 'अमरता की ओर', 'অমরত্বের দিকে'), lead]),
+      peace,
+    ],
+  },
+  {
+    id: 'sarve',
+    title: text('Sarve Bhavantu Sukhinah', 'सर्वे भवन्तु सुखिनः', 'সর্বে ভবন্তু সুখিনঃ'),
+    theme: text('Peace', 'शांति', 'শান্তি'),
+    aliases: ['shanti mantra', 'shanti path', 'om shanti shanti shanti', 'om sarve bhavantu sukhinah sarve santu niramayah sarve bhadrani pashyantu', 'सर्वे भवंतु सुखिनः', 'शांति मंत्र', 'शान्ति मन्त्र', 'শান্তি মন্ত্র', 'শান্তিপাঠ'],
+    source: 'https://greenmesg.org/stotras/vedas/om_sarve_bhavantu_sukhinah.php',
+    edition: text('Prayer for the well-being of all', 'सबके कल्याण की प्रार्थना', 'সকলের মঙ্গলকামনা'),
+    significance: text(
+      'Listen for sarve, “everyone”, at the beginning of three lines. The repeated word widens the circle of concern to include every person.',
+      'तीन पंक्तियों के आरम्भ में सर्वे, यानी सब, दोहराया गया है। यह शब्द याद दिलाता है कि प्रार्थना में हर किसी का सुख शामिल है।',
+      'তিনটি পঙ্‌ক্তির শুরুতেই সর্বে অর্থাৎ সকলে কথাটি আছে। এই শব্দটি মনে করায় যে এখানে প্রতিটি মানুষের মঙ্গল চাওয়া হয়েছে।',
+    ),
+    sound: text('Give the kh in sukhinaḥ a little breath. Lengthen both ā sounds in nirāmayāḥ.', 'सुखिनः में ख के साथ हल्की हवा छोड़ें। निरामयाः में दोनों आ लंबे हैं।', 'সুখিনঃ শব্দে খ-এর সঙ্গে হালকা হাওয়া ছাড়ুন। নিরাময়াঃ শব্দে দুটো আ টানুন।'),
+    lines: [
+      line('ॐ सर्वे भवन्तु सुखिनः', 'Oṃ sarve bhavantu sukhinaḥ', 'ওঁ সর্বে ভবন্তু সুখিনঃ', 'ओम् सर्वे भवन्तु सुखिनः',
+        'Om. May everyone find happiness.', 'ॐ। सभी सुखी हों।', 'ওঁ। সকলে সুখী হোক।', 'Om. Sab sukhi hon.',
+        [om, sarve, word('भवन्तु', 'may they be', 'हों', 'হোক'), word('सुखिनः', 'happy', 'सुखी', 'সুখী')]),
+      line('सर्वे सन्तु निरामयाः ।', 'Sarve santu nirāmayāḥ', 'সর্বে সন্তু নিরাময়াঃ।', 'सर्वे सन्तु निरामयाः',
+        'May everyone enjoy good health.', 'सभी स्वस्थ रहें।', 'সকলে সুস্থ থাকুক।', 'Sab swasth rahein.',
+        [sarve, word('सन्तु', 'may they remain', 'रहें', 'থাকুক'), word('निरामयाः', 'free of illness', 'निरोग', 'নিরোগ')]),
+      line('सर्वे भद्राणि पश्यन्तु', 'Sarve bhadrāṇi paśyantu', 'সর্বে ভদ্রাণি পশ্যন্তু', 'सर्वे भद्राणि पश्यन्तु',
+        'May everyone see what is good.', 'सभी को शुभ दिखाई दे।', 'সকলে মঙ্গল দেখুক।', 'Sabko shubh dikhaai de.',
+        [sarve, word('भद्राणि', 'good things', 'शुभ बातें', 'মঙ্গল'), word('पश्यन्तु', 'may they see', 'देखें', 'দেখুক')]),
+      line('मा कश्चिद्दुःखभाग्भवेत् ।', 'Mā kaścid duḥkhabhāg bhavet', 'মা কশ্চিদ্দুঃখভাগ্ভবেৎ।', 'मा कश्चिद् दुःख-भाग् भवेत्',
+        'May no one have to bear sorrow.', 'किसी को दुःख न मिले।', 'কেউ যেন দুঃখ না পায়।', 'Kisi ko dukh na mile.',
+        [word('मा', 'not', 'न', 'না'), word('कश्चिद्', 'anyone', 'कोई', 'কেউ'), word('दुःखभाग्', 'a sharer in sorrow', 'दुःख का भागी', 'দুঃখের ভাগী'), word('भवेत्', 'may be', 'हो', 'হোক')]),
+      peace,
+    ],
+  },
+  {
+    id: 'gita-2-47',
+    title: text('Bhagavad Gita 2.47', 'भगवद्गीता २.४७', 'ভগবদ্গীতা ২.৪৭'),
+    theme: text('Krishna', 'कृष्ण', 'কৃষ্ণ'),
+    aliases: ['bhagavad geeta', 'gita 2.47', 'geeta 2.47', 'karma yoga', 'karmanye vadhikaraste ma phaleshu kadachana', 'karmanye vadhikaraste', 'कर्म योग', 'गीता', 'গীতা', 'কর্মযোগ'],
+    source: 'https://vedabase.io/en/library/bg/2/47/',
+    edition: text('Bhagavad Gita, chapter 2, verse 47', 'भगवद्गीता, अध्याय २, श्लोक ४७', 'ভগবদ্গীতা, অধ্যায় ২, শ্লোক ৪৭'),
+    significance: text(
+      'Krishna asks Arjuna to act even when he cannot control what follows. The final words matter as much as the opening ones. They warn against using uncertainty as a reason to do nothing.',
+      'कृष्ण अर्जुन से कहते हैं कि परिणाम हाथ में न होने पर भी कर्म करें। आखिरी शब्द याद दिलाते हैं कि अनिश्चितता के कारण काम छोड़ देना भी ठीक नहीं।',
+      'কৃষ্ণ অর্জুনকে বলছেন, ফল নিজের হাতে না থাকলেও কাজ করে যেতে হবে। শেষ কথাগুলি মনে করায়, ফল অনিশ্চিত বলে কাজ ফেলে রাখাও ঠিক নয়।',
+    ),
+    sound: text('In phaleṣu, pronounce ph as a p followed by a puff of air. In kadācana, c sounds like ch in “chair”.', 'फलेषु का फ हवा छोड़कर बोलें। कदाचन में दा को थोड़ा खींचें।', 'ফলেষু শব্দে প-এর সঙ্গে হাওয়া ছেড়ে ফ বলুন। কদাচন শব্দে দা একটু টানুন।'),
+    lines: [
+      line('कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।', 'Karmaṇy evādhikāras te mā phaleṣu kadācana', 'কর্মণ্যেবাধিকারস্তে মা ফলেষু কদাচন।', 'कर्मण्य् एवाधिकारस् ते मा फलेषु कदाचन',
+        'You have a claim on the work you do. Its rewards are never yours to demand.',
+        'तुम्हारा अधिकार कर्म करने पर ही है, उसके फल पर कभी नहीं।',
+        'তোমার অধিকার শুধু কাজ করায়। তার ফল দাবি করার অধিকার কখনও নেই।',
+        'Tumhaara adhikaar sirf karm karne par hai, uske phal par kabhi nahin.',
+        [word('कर्मणि', 'in action', 'कर्म में', 'কাজে'), word('एव', 'only', 'ही', 'শুধু'), word('अधिकारः', 'right', 'अधिकार', 'অধিকার'), word('ते', 'your', 'तुम्हारा', 'তোমার'), word('मा', 'not', 'नहीं', 'নেই'), word('फलेषु', 'over results', 'फलों पर', 'ফলে'), word('कदाचन', 'ever', 'कभी', 'কখনও')]),
+      line('मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Mā karmaphalahetur bhūr mā te saṅgo’stv akarmaṇi', 'মা কর্মফলহেতুর্ভূর্মা তে সঙ্গোঽস্ত্বকর্মণি॥', 'मा कर्म-फल-हेतुर् भूर् मा ते संगोस्त्वकर्मणि',
+        'Do not let reward be your motive or grow attached to doing nothing.',
+        'फल की इच्छा को काम की वजह मत बनाओ और काम न करने से भी लगाव मत रखो।',
+        'ফলের আশাকে কাজের কারণ কোরো না। কাজ না করার প্রতিও আসক্ত হয়ো না।',
+        'Phal ki ichchha ko kaam ki vajah mat banaao aur kaam na karne se bhi lagaav mat rakho.',
+        [word('मा', 'do not', 'मत', 'না'), word('कर्मफलहेतुः', 'motivated by reward', 'फल की इच्छा से प्रेरित', 'কর্মফলের আশায় প্রেরিত'), word('भूः', 'become', 'बनो', 'হও'), word('मा', 'not', 'न', 'না'), word('ते', 'your', 'तुम्हारा', 'তোমার'), word('सङ्गः', 'attachment', 'लगाव', 'আসক্তি'), word('अस्तु', 'let there be', 'हो', 'হোক'), word('अकर्मणि', 'to inaction', 'काम न करने में', 'কাজ না করায়')]),
+    ],
+  },
+  {
+    id: 'om-namah-shivaya',
+    title: text('Om Namah Shivaya', 'ॐ नमः शिवाय', 'ওঁ নমঃ শিবায়'),
+    theme: text('Shiva', 'शिव', 'শিব'),
+    aliases: ['panchakshara', 'om namah shivay', 'om namah sivaya', 'om namah shivaay', 'shiv mantra', 'shiva mantra', 'ओम नमः शिवाय', 'ओम नम शिवाय', 'শিব মন্ত্র'],
+    source: 'https://greenmesg.org/stotras/shiva/',
+    edition: text('Invocation to Shiva with Om', 'ॐ सहित शिव नाम जप', 'ওঁ সহ শিবের নাম জপ'),
+    significance: text('The five syllables na, ma, śi, vā and ya form a salutation to Shiva. Here Om precedes them. The short invocation lends itself to repeated recitation.', 'न, म, शि, वा और य, इन पाँच अक्षरों से शिव को प्रणाम किया जाता है। यहाँ पहले ॐ है। इस छोटे मंत्र का बार-बार जप किया जाता है।', 'ন, ম, শি, বা আর য, এই পাঁচটি অক্ষরে শিবকে প্রণাম করা হয়। এখানে শুরুতে ওঁ আছে। এই ছোট মন্ত্রটি বারবার জপ করা যায়।'),
+    sound: text('Hold the ā in vā and keep the final ya short.', 'वा में आ लंबा है, अंत में य छोटा रखें।', 'বা শব্দে আ টানুন, শেষের য ছোট রাখুন।'),
+    lines: [
+      line('ॐ नमः शिवाय', 'Oṃ namaḥ śivāya', 'ওঁ নমঃ শিবায়', 'ओम् नमः शि-वा-य',
+        'Om. I bow to Shiva.', 'ॐ। शिव को मेरा प्रणाम।', 'ওঁ। শিবকে আমার প্রণাম।', 'Om. Shiv ko mera pranaam.',
+        [om, word('नमः', 'salutation', 'प्रणाम', 'প্রণাম'), word('शिवाय', 'to Shiva', 'शिव को', 'শিবকে')]),
+    ],
+  },
+  {
+    id: 'rama',
+    title: text('Nama Ramayanam · Refrain', 'नाम रामायण · आवृत्ति', 'নাম রামায়ণ · ধুয়া'),
+    theme: text('Rama', 'राम', 'রাম'),
+    aliases: ['ram ram jay raja ram ram ram jay sita ram', 'rama rama jaya raja rama', 'sri ram', 'sita ram', 'राम राम जय राजा राम', 'राम राम जय सीता राम', 'রাম রাম জয় রাজা রাম', 'রাম রাম জয় সীতা রাম'],
+    source: 'https://greenmesg.org/stotras/rama/nama_ramayana.php',
+    edition: text('Repeated couplet in Nama Ramayanam', 'नाम रामायण में बार-बार आने वाली दो पंक्तियाँ', 'নাম রামায়ণে বারবার ফিরে আসা দুটি পঙ্‌ক্তি'),
+    significance: text(
+      'These lines return throughout the Nama Ramayanam. First they greet Rama as king, then they call on Sita and Rama together.',
+      'नाम रामायण में ये पंक्तियाँ बार-बार आती हैं। पहले राजा राम की जय बोली जाती है, फिर सीता और राम का नाम साथ लिया जाता है।',
+      'নাম রামায়ণে এই দুটি পঙ্‌ক্তি বারবার ফিরে আসে। প্রথমে রাজা রামের জয়গান, তার পর সীতা আর রামের নাম একসঙ্গে নেওয়া হয়।',
+    ),
+    sound: text('Hold the ā in Rām. Bring the lips together on m without adding another vowel.', 'राम् में आ को खींचें। अंत में म् बोलकर होंठ मिला लें।', 'রাম্ শব্দে আ টানুন। শেষে ম্ বলে ঠোঁট বন্ধ করুন।'),
+    lines: [
+      line('राम् राम् जय राजा राम् ।', 'Rām Rām jaya rājā Rām', 'রাম্ রাম্ জয় রাজা রাম্।', 'राम् राम् जय राजा राम्',
+        'Ram, Ram, glory to King Ram!', 'राम, राम, राजा राम की जय!', 'রাম, রাম, রাজা রামের জয়!', 'Ram, Ram, Raja Ram ki jai!',
+        [word('राम्', 'Ram', 'राम', 'রাম'), word('जय', 'victory', 'जय', 'জয়'), word('राजा', 'king', 'राजा', 'রাজা')]),
+      line('राम् राम् जय सीता राम् ।', 'Rām Rām jaya Sītā Rām', 'রাম্ রাম্ জয় সীতা রাম্।', 'राम् राम् जय सीता राम्',
+        'Ram, Ram, glory to Sita and Ram!', 'राम, राम, सीता राम की जय!', 'রাম, রাম, সীতা রামের জয়!', 'Ram, Ram, Sita Ram ki jai!',
+        [word('राम्', 'Ram', 'राम', 'রাম'), word('जय', 'victory', 'जय', 'জয়'), word('सीता', 'Sita', 'सीता', 'সীতা')]),
+    ],
+  },
+]

@@ -1,0 +1,169 @@
+.dashboard {--maroon:#641728}
+.welcome-banner {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;align-items:center;
+  min-height:clamp(300px,25vw,342px);
+  background:#420407 url('/art/welcome.webp') right center/auto 111% no-repeat;
+  color:#fffaf0;
+  border-radius:23px;
+}
+.welcome-banner:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#571020 0%,#580919d4 18%,#4f0c1830 47%,transparent 67%)}
+.banner-content {padding:36px 4.8%;width:61%;overflow-wrap:anywhere}
+.today-label {display:flex;align-items:center;gap:10px;color:#f1cc92;font-weight:600;letter-spacing:.105em;font-size:12px;text-transform:uppercase;margin-bottom:21px}
+.welcome-banner h1 {font-size:clamp(54px,5.5vw,78px);font-weight:420;line-height:1;letter-spacing:-.033em}
+.greeting-lotus {display:inline-block;margin-left:19px;width:.77em;vertical-align:.03em;color:#efc582}
+.tagline {font-size:clamp(17px,1.45vw,20px);font-weight:400;color:#fff1e2;line-height:1.5;letter-spacing:.005em;margin-top:3px}
+.banner-actions {display:flex;align-items:center;gap:14px;margin-top:29px}
+.banner-actions .btn {border-radius:10px;padding:13px 22px;font-weight:650;min-height:48px;color:#651525;background:#ffefd4}
+.banner-actions .btn:hover:not(:disabled) {background:#fffcf2}
+.banner-actions .btn.read-btn {color:#fff6e6;background:#ffffff08;border-color:#fff3d391;font-weight:550}
+.banner-actions .btn.read-btn:hover {background:#ffffff1a;border-color:#fff3d3}
+.quick-links {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:24px 0 37px}
+.quick-link {display:flex;align-items:center;gap:14px;padding:18px 15px;min-height:116px;color:var(--ink);background:#fffdf8;box-shadow:0 3px 10px #56270605}
+.quick-link img {width:clamp(66px,5.7vw,84px);mix-blend-mode:multiply;flex-shrink:0}
+.quick-link h2 {font-size:clamp(19px,1.58vw,23px);letter-spacing:-.022em;font-weight:560;line-height:1.15;margin-top:4px}
+.quick-link p {font-size:13.5px;color:var(--muted);margin-top:5px;line-height:1.3}
+.quick-link svg {margin-left:auto;color:#997655}
+.quick-link:hover,.personalise:hover,.activity-item:hover {border-color:#d4b797;box-shadow:0 5px 15px #8f58230e}
+.quick-link:hover h2,.quick-link:hover svg,.activity-item a:hover,.activity-item:hover {color:var(--wine)}
+.home-columns {display:grid;grid-template-columns:1.27fr 1fr;gap:32px}
+.home-columns>section {min-width:0;display:flex;flex-direction:column}
+.home-heading,.home-heading h2,.home-heading a,.read-link,.activity-item,.activity-item a,.personalise {display:flex;align-items:center}
+.home-heading {justify-content:space-between;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.home-heading h2 {font-size:clamp(25px,2.1vw,30px);letter-spacing:-.021em;gap:11px;font-weight:540}
+.home-heading h2 svg {color:#a56824;margin-top:-5px;stroke-width:1.65;width:23px;height:23px}
+.home-heading a,.read-link {font-size:14px;font-weight:650;gap:7px;color:var(--wine);line-height:1.5;min-height:32px}
+.home-heading a {padding-bottom:4px}
+.home-heading a:hover,.read-link:hover {text-decoration:underline;text-underline-offset:4px}
+.home-heading a svg {width:16px;height:16px}
+.reading-panel {position:relative;overflow:hidden;display:flex;align-items:center;flex:1;background:linear-gradient(110deg,#fff9ef,#fbedd6);border-color:#ecdbc1;isolation:isolate;padding:30px 5%;min-height:273px}
+.reading-panel>img {position:absolute;right:-1%;width:39%;top:51%;transform:translateY(-50%);mix-blend-mode:multiply;z-index:-1;opacity:.76}
+.read-content {width:67%}
+.read-content h3 {font-size:clamp(23px,1.86vw,28px);font-weight:570;letter-spacing:-.016em;color:var(--maroon);margin-bottom:15px}
+.sanskrit-preview {font:510 clamp(20px,1.65vw,25px)/1.55 var(--serif);color:#87331b;text-wrap:balance}
+.meaning-preview {color:#665246;font-size:15px;line-height:1.55;margin-top:9px;text-wrap:pretty}
+.read-link {margin-top:18px;width:fit-content}
+.home-save {position:absolute;right:14px;top:14px;width:37px;height:37px;border-radius:50%;display:grid;place-items:center;color:var(--wine);background:#fffcf4db;border:1px solid #ead7ba}
+.home-save:hover {background:white}
+.upcoming {flex:1;padding:4px 23px 8px;display:flex;flex-direction:column;justify-content:space-evenly}
+.upcoming>p {text-align:center;color:var(--muted);padding:30px 0}
+.upcoming-item {display:flex;align-items:center;gap:16px;padding:13px 0;flex:1;line-height:1.35}
+.upcoming-item+.upcoming-item {border-top:1px solid #eee6db}
+.upcoming-item svg {margin-left:auto;color:#97765a}
+.upcoming-item h3 {font-family:var(--sans);font-size:16px;font-weight:630}
+.upcoming-item:hover {color:var(--wine)}
+.upcoming-item p {color:var(--muted);font-size:13px;margin-top:5px}
+.upcoming-item span {margin-inline:6px}
+.upcoming-item time {flex:none;display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:54px;min-height:55px;padding:6px;gap:2px;color:var(--wine);background:#f8ebdf;border-radius:11px;font-size:11px;font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+.upcoming-item time b {font:600 24px/1 var(--serif);letter-spacing:normal;padding-top:3px}
+.upcoming-city {display:flex;gap:5px;align-items:center;justify-content:flex-end;font-size:12px;color:var(--muted);padding-bottom:3px}
+.activity-columns,.personalise {margin-top:32px}
+.activity-item {padding:15px 20px;color:var(--wine);justify-content:space-between;font-weight:600;font-size:15px;gap:10px}
+.activity-item a+a {font-size:13px;gap:6px;color:var(--muted)}
+.activity-item+.activity-item {margin-top:10px}
+.personalise {gap:20px;padding:18px 25px;background:#fcf2e6}
+.personalise h2 {font-size:23px;color:var(--wine)}
+.personalise p {font-size:14px;color:var(--muted)}
+.personalise img {width:68px;mix-blend-mode:multiply}
+.personalise svg {margin-left:auto;color:var(--wine)}
+html:not([lang=en]) .today-label {font-size:15px;letter-spacing:normal;margin-bottom:7px}
+html:not([lang=en]) .banner-content h1 {font-size:clamp(46px,4vw,64px)}
+html:not([lang=en]) .home-heading h2 {font-size:25px}
+html:not([lang=en]) .quick-link h2 {font-size:19px}
+@media(max-width:1220px){
+  .welcome-banner {background-size:auto 108%}
+  .quick-links {gap:13px}
+  .quick-link {padding:15px 12px;gap:10px;min-height:103px}
+  .quick-link img {width:27%}
+  .quick-link h2 {font-size:20px}
+  .quick-link p {font-size:12.5px}
+  .quick-link svg {width:15px}
+  .home-columns {gap:23px}
+}
+@media(max-width:1050px){
+  .quick-link svg {display:none}
+  .quick-link img {width:29%}
+  .banner-actions .btn {font-size:14px;padding:10px 16px}
+  .welcome-banner {background-size:auto 105%}
+  .upcoming {padding-inline:16px}
+  .home-heading h2 {font-size:24px}
+  .home-heading {gap:8px}
+}
+@media(max-width:900px){
+  .welcome-banner {background-position:73% center}
+  .welcome-banner:before {background:linear-gradient(95deg,#500b18 0%,#500915c9 36%,transparent 69%)}
+  .quick-links {grid-template-columns:1fr 1fr;margin:17px 0 28px}
+  .quick-link {min-height:85px;gap:15px;padding:10px 18px}
+  .quick-link img {width:65px}
+  .quick-link svg {display:block}
+  .quick-link h2 {font-size:21px}
+  .home-columns {grid-template-columns:1fr}
+  .reading-panel>img {width:min(36%,272px);right:2%}
+  .welcome-banner .banner-content {width:67%}
+  .banner-actions {gap:10px}
+  .upcoming-item {padding:14px 0}
+  .home-heading {margin-bottom:10px}
+}
+@media(max-width:700px){
+  .welcome-banner {min-height:270px;background-size:auto 100%;background-position:64% 50%}
+  .welcome-banner:before {background:linear-gradient(90deg,#4c0612 1%,#4e0716d9 33%,#4e071611 72%),linear-gradient(transparent 68%,#3b050e90)}
+  .welcome-banner .banner-content {width:100%;padding:26px}
+  .today-label {margin-bottom:16px;font-size:10px;letter-spacing:.06em;gap:7px}
+  .banner-content h1, html:not([lang=en]) .banner-content h1 {font-size:44px;max-width:65%}
+  .greeting-lotus {margin-left:9px}
+  .tagline {font-size:16px;max-width:224px;margin-top:6px}
+  .banner-actions {margin-top:22px;flex-wrap:wrap}
+  .banner-actions .btn {padding:9px 13px;min-height:43px}
+  .quick-link {flex-wrap:wrap;padding:14px;gap:10px}
+  .quick-link img {width:56px}
+  .quick-link svg {display:none}
+  .quick-link h2 {font-size:18px}
+  .reading-panel {padding:22px;min-height:240px}
+  .reading-panel>img {width:39%;right:-2%}
+  .home-heading a {font-size:13px;gap:4px}
+  .personalise {padding:17px;gap:12px}
+  .personalise img {width:50px}
+}
+@media(max-width:520px) {
+  .welcome-banner {border-radius:17px;background-position:65.5% 50%;min-height:263px}
+  .welcome-banner .banner-content {padding:23px 19px}
+  .banner-content h1,html:not([lang=en]) .banner-content h1 {font-size:clamp(35px,9vw,44px)}
+  .tagline {font-size:15px;max-width:180px}
+  .greeting-lotus {width:.68em}
+  .banner-actions {margin-top:26px;gap:9px;flex-wrap:nowrap}
+  .banner-actions .btn {font-size:13px;padding:9px 12px;gap:7px}
+  .banner-actions .btn.read-btn {background:#3b0713b5}
+  .banner-actions svg {width:17px}
+  .quick-links {margin:14px 0 26px;gap:11px}
+  .quick-link {display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:center;gap:7px;padding:12px 15px 14px}
+  .quick-link img {width:59px;height:59px}
+  .quick-link div {grid-column:1/-1}
+  .quick-link svg {display:block;grid-area:1/2}
+  .quick-link h2,html:not([lang=en]) .quick-link h2 {font-size:18px}
+  .quick-link p {font-size:12px;margin-top:3px}
+  .home-heading h2,html:not([lang=en]) .home-heading h2 {font-size:21px;gap:7px}
+  .home-heading h2 svg {width:18px}
+  .home-heading a {font-size:12px}
+  .upcoming-item {gap:12px}
+  .upcoming-item h3 {font-size:15px}
+  .upcoming-item p {font-size:12px}
+  .reading-panel {padding:22px 18px}
+  .reading-panel>img {width:38%;right:-3%;top:45%}
+  .read-content {width:100%}
+  .read-content h3 {font-size:22px;margin-bottom:11px;width:85%}
+  .sanskrit-preview {font-size:19px;width:68%}
+  .meaning-preview {width:75%;font-size:14px}
+  .read-link {margin-top:12px}
+  .home-save {top:11px;right:10px;width:33px;height:33px}
+  .personalise h2 {font-size:19px}
+  .personalise p {font-size:13px}
+}
+@media(max-width:390px) {
+  .welcome-banner .banner-content {padding-inline:15px}
+  .banner-actions .btn {font-size:12px;padding-inline:9px;gap:5px}
+  .quick-link {padding:11px}
+  .quick-link h2 {font-size:17px}
+  .home-heading h2 {font-size:20px}
+  .home-heading h2 svg {display:none}
+  .read-content h3 {font-size:20px}
+}
