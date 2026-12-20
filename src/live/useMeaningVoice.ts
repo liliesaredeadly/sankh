@@ -1,7 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {useApp} from '../shared'
 import {prayers as library} from '../shlokas/library'
-import {prayers as live} from './prayers.js'
 
 type Language='bn'|'hi'
 type Session={
@@ -15,7 +14,7 @@ type Session={
 // from memory even if the phone loses its connection.
 const recent=new Map<string,ArrayBuffer>()
 
-export function useMeaningVoice(collection:'library'|'live',prayerId:string){
+export function useMeaningVoice(collection:'library'|'live',prayerId:string,liveLines?:{hi?:string,bn?:string}[]){
   const {t}=useApp()
   const current=useRef<Session|null>(null)
   const context=useRef<AudioContext|null>(null)
@@ -66,7 +65,7 @@ export function useMeaningVoice(collection:'library'|'live',prayerId:string){
     const toggleOff=current.current?.id===id
     stop()
     if(toggleOff)return
-    const text=collection==='live'?live.find(p=>p.id===prayerId)?.lines[line]?.[lang]
+    const text=collection==='live'?liveLines?.[line]?.[lang]
       :library.find(p=>p.id===prayerId)?.lines[line]?.meaning[lang]
     if(!text)return
     const session:Session={id,controller:new AbortController()}

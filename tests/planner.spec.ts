@@ -17,7 +17,7 @@ test('Validates ambiguous or unknown input and builds the selected regional plan
   const create=planner.getByRole('button',{name:'Create puja plan'})
   await name.fill('Unknown celebration')
   await create.click()
-  await expect(planner.getByRole('alert')).toContainText('Choose one of the four')
+  await expect(planner.getByRole('alert')).toContainText('Choose a puja below')
   await name.fill('Ganesh and Lakshmi puja')
   await expect(planner.getByRole('alert')).toContainText('several names')
   await name.fill('Satyanarayana Puja at my home.')

@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 
-export type Lang = 'en'|'hi'|'bn'
-export type Region = 'bengali'|'north'
-export const languages: Record<Lang,string> = {en:'English',bn:'বাংলা',hi:'हिन्दी'}
-export const langCodes = Object.keys(languages) as Lang[]
+import {direction, isLanguage, translate, type Lang} from './i18n.ts'
+import {regionKeys, type Region} from './planner/model.ts'
+export {languages, langCodes, languageNames, type Lang} from './languages.ts'
+export type {Region}
 export type Preferences = {lang: Lang, translation: Lang, name: string, region: Region, onboarded: boolean}
 export const defaults: Preferences = {lang:'en',translation:'en',name:'',region:'bengali',onboarded:false}
 type Data = Record<string,unknown>
@@ -30,8 +30,8 @@ function object(value:unknown): value is Data {
 export function validData(value:unknown):value is Data {
   if(!object(value) || !object(value.preferences)) return false
   const p = value.preferences
-  return typeof p.name==='string' && p.name.length<=40 && langCodes.includes(p.lang as Lang) &&
-    langCodes.includes(p.translation as Lang) && (p.region==='north'||p.region==='bengali') &&
+  return typeof p.name==='string' && p.name.length<=40 && isLanguage(p.lang) &&
+    isLanguage(p.translation) && regionKeys.includes(p.region as Region) &&
     typeof p.onboarded==='boolean'
 }
 function read(){
@@ -54,7 +54,7 @@ export function AppProvider({children}:{children:ReactNode}){
   const timer = useRef<number>(0)
   const pref = data.preferences as Preferences
   const {lang} = pref
-  const t = useCallback<Translate>((en,hi,bn)=>lang==='en'?en:lang==='hi'?hi:bn,[lang])
+  const t = useCallback<Translate>((en,hi,bn)=>translate(lang,en,hi,bn),[lang])
   const toast = useCallback((text:string)=>{
     window.clearTimeout(timer.current)
     setMessage(text)
@@ -66,6 +66,7 @@ export function AppProvider({children}:{children:ReactNode}){
   const setTranslation=useCallback((translation:Lang)=>update({translation}),[update])
   useEffect(()=>{
     document.documentElement.lang=lang
+    document.documentElement.dir=direction(lang)
   },[lang])
   useEffect(()=>{
     if(initial.err) return

@@ -1,6 +1,7 @@
 import { assist } from './gemini.mjs'
 import { api as listen } from '../src/live/api.js'
 import { voice } from './voice.mjs'
+import { exploreShlokas } from './explore.mjs'
 
 const attempts = new Map()
 function json(body,status=200) {
@@ -62,8 +63,11 @@ export async function route(request,env,send=fetch) {
   }
   // Public live matching accepts only short same-origin WAV clips and a
   // known prayer ID. Personal backups and the assistant still require sign-in.
-  if(url.pathname==='/api/listen')return listen(request,env)
+  if(url.pathname==='/api/listen')return listen(request,env,send)
   if(url.pathname==='/api/voice')return voice(request,env,send)
+  if(url.pathname==='/api/explore-shlokas'){
+    return exploreShlokas(request,env,send,request.headers.get('CF-Connecting-IP')||owner||'shared')
+  }
   if(!owner || owner.length>256)return json({error:'sign_in_required'},401)
   const method=request.method
   if(method!=='GET' && request.headers.get('Origin')!==url.origin)return json({error:'origin'},403)

@@ -1,6 +1,6 @@
-import type { Lang } from '../shared'
-
-type Text = Record<Lang, string>
+// Source records are shared with the audio server. In a word record, sa is
+// the original Sanskrit word, never its gloss in the selected language.
+export type Text = Record<'en' | 'hi' | 'bn', string>
 type Word = Text & { sa: string }
 export interface Line {
   sa: string

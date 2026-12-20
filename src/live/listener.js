@@ -2,11 +2,11 @@
 // session, so a late permission grant or network reply cannot resume a pause.
 const noop = () => {}
 const rate = 16000
-const seconds = 3
+const clipSeconds = s => s.prayerId === 'discover' ? 5 : 3
 
 // Average the input samples in each output interval. Using a full clip keeps
 // the sample boundaries aligned even at fractional ratios such as 44100/16000.
-function wavClip(input) {
+function wavClip(input, seconds) {
   const count = rate * seconds
   const ratio = input.length / count
   const wav = new DataView(new ArrayBuffer(44 + count * 2))
@@ -46,14 +46,16 @@ function wavClip(input) {
 }
 
 export class Listener {
-  constructor({onTranscript = noop, onLevel = noop, onState = noop, onError = noop, onLine = noop, onNotice = noop} = {}) {
-    this.emit = {onTranscript, onLevel, onState, onError, onLine, onNotice}
+  constructor({onTranscript = noop, onLevel = noop, onState = noop, onError = noop, onLine = noop,
+    onNotice = noop, onDiscovery = noop, getLanguage = () => 'en'} = {}) {
+    this.emit = {onTranscript, onLevel, onState, onError, onLine, onNotice, onDiscovery}
+    this.getLanguage = getLanguage
     this.session = null
   }
 
-  async start(prayerId, engine = 'browser') {
+  async start(prayerId, engine = 'browser', locale = 'hi-IN', lineCount = 4) {
     if (this.session) this.stop()
-    const s = {prayerId, engine, misses:0}
+    const s = {prayerId, engine, locale, lineCount, misses:0, previous:[]}
     this.session = s
     this.emit.onState('starting')
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -104,7 +106,7 @@ export class Listener {
   recognize(s, Speech) {
     const speech = new Speech()
     s.speech = speech
-    speech.lang = 'hi-IN'
+    speech.lang = s.locale
     speech.continuous = true
     speech.interimResults = true
     speech.onstart = () => {
@@ -112,11 +114,33 @@ export class Listener {
     }
     speech.onsoundstart = () => { if (this.session === s) this.emit.onLevel(.6) }
     speech.onsoundend = () => { if (this.session === s) this.emit.onLevel(0) }
+    // Results before resultIndex are unchanged. Rebuild the suffix from that
+    // list, so interim corrections replace speech instead of echoing it.
+    let carry = '', latest = '', lastResult = 0, first = 0, finalized = false
     speech.onresult = event => {
       if (this.session !== s) return
-      for (let i = event.resultIndex ?? 0; i < event.results.length; i++) {
+      const now = Date.now()
+      const start = event.resultIndex ?? 0
+      if (lastResult && now - lastResult > 8000) {
+        carry = ''
+        first = start
+      } else if (start === 0 && finalized && event.results.length === 1) {
+        // Some mobile recognizers start a fresh list after each final result.
+        carry = latest
+      }
+      lastResult = now
+      finalized = event.results[event.results.length - 1]?.isFinal === true
+      first = Math.min(first, start)
+      let prefix = ''
+      for (let i = start - 1; i >= first && prefix.length < 512; i--) {
+        prefix = (event.results[i]?.[0]?.transcript || '') + ' ' + prefix
+      }
+      latest = (carry + ' ' + prefix).trim().slice(-512)
+      for (let i = start; i < event.results.length && this.session === s; i++) {
         const text = event.results[i]?.[0]?.transcript?.trim()
-        if (text) this.emit.onTranscript(text)
+        if (!text) continue
+        latest = (latest + ' ' + text).trim().slice(-512)
+        this.emit.onTranscript(latest)
       }
     }
     speech.onerror = event => {
@@ -126,7 +150,7 @@ export class Listener {
         'audio-capture': 'Microphone busy. Close other recording apps and try again.',
         'not-allowed': 'Allow microphone and speech recognition access, then try again.',
         'service-not-allowed': 'Speech recognition is blocked in this browser. Try Chrome.',
-        'language-not-supported': 'Hindi recognition is unavailable here. Try another device.'
+        'language-not-supported': 'This speech language is unavailable here. Choose another language or use manual controls.'
       }
       this.fail(s, reasons[event.error] || 'Speech recognition stopped. Tap the mic to try again.')
     }
@@ -139,6 +163,9 @@ export class Listener {
     // Mobile browsers may finish a recognition session after a short silence.
     speech.onend = () => {
       if (this.session !== s) return
+      carry = latest
+      finalized = false
+      first = 0
       s.restarts = Date.now() - s.started < 750 ? (s.restarts || 0) + 1 : 0
       if (s.restarts >= 3) return this.fail(s, 'Speech recognition interrupted. Tap the mic to retry.')
       s.timer = setTimeout(begin, 220)
@@ -150,7 +177,7 @@ export class Listener {
     const ctx = s.context
     s.input = ctx.createMediaStreamSource(s.stream)
     s.processor = ctx.createScriptProcessor(2048, 1, 1)
-    const samples = new Float32Array(seconds * ctx.sampleRate)
+    const samples = new Float32Array(clipSeconds(s) * ctx.sampleRate)
     let offset = 0
     const watch = () => {
       clearTimeout(s.timer)
@@ -168,14 +195,24 @@ export class Listener {
         if (s !== this.session) return
         let pos = 0
         while (pos < block.length) {
-          const n = Math.min(block.length - pos, samples.length - offset)
-          samples.set(block.subarray(pos, pos + n), offset)
-          pos += n
-          offset += n
-          if (offset === samples.length) {
-            const clip = wavClip(samples)
-            offset = 0
+          const seconds = clipSeconds(s)
+          const length = Math.floor(seconds * ctx.sampleRate)
+          if (offset < length) {
+            const n = Math.min(block.length - pos, length - offset)
+            samples.set(block.subarray(pos, pos + n), offset)
+            pos += n
+            offset += n
+          }
+          if (offset >= length) {
+            const clip = wavClip(samples.subarray(0, length), seconds)
+            // Switching to shorter clips can leave part of a phrase buffered.
+            offset -= length
+            if (offset) samples.copyWithin(0, length, length + offset)
             if (clip) this.upload(s, clip)
+            else if (s.prayerId === 'discover') {
+              s.previous = []
+              s.queued = null
+            }
           }
         }
       } catch { this.fail(s, 'Audio capture failed. Try browser recognition.') }
@@ -185,12 +222,25 @@ export class Listener {
     watch()
   }
 
+  // Keep the same stream and audio graph once the reader has a local match.
+  followSelected() {
+    const s = this.session
+    if (s?.prayerId !== 'discover' || s.engine !== 'gemini') return
+    s.prayerId = 'identify'
+    s.previous = []
+    s.misses = 0
+    s.controller?.abort()
+  }
+
   async upload(s, clip) {
     // Keep only the newest waiting clip if the service falls behind.
     if (s.controller) { s.queued = clip; return }
     const controller = new AbortController()
     s.controller = controller
-    const timer = setTimeout(() => controller.abort(), 13000)
+    const {prayerId, previous} = s
+    const discover = prayerId === 'discover'
+    const stale = () => s !== this.session || prayerId !== s.prayerId
+    const timer = setTimeout(() => controller.abort(), discover ? 20000 : 13000)
     try {
       const audio = await new Promise((resolve,reject) => {
         const reader = new FileReader()
@@ -198,13 +248,18 @@ export class Listener {
         reader.onerror = () => reject(reader.error)
         reader.readAsDataURL(clip)
       })
-      if (s !== this.session) return
+      if (stale()) return
       this.emit.onNotice('Listening · Matching audio…')
+      const body = {audio, mimeType:clip.type, prayerId}
+      if (discover) {
+        body.lang = this.getLanguage()
+        if (previous.length) body.previous = previous.join(' ').slice(-480)
+      }
       const response = await fetch('/api/listen', {
         method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
-        body:JSON.stringify({audio, mimeType:clip.type, prayerId:s.prayerId})
+        body:JSON.stringify(body)
       })
-      if (s !== this.session) return
+      if (stale()) return
       if (!response.ok) {
         if (response.status >= 500 && ++s.misses < 3) {
           this.emit.onNotice('Missed a clip · Listening for the next line…')
@@ -215,15 +270,34 @@ export class Listener {
           : 'Gemini is unavailable. Try browser recognition or manual controls.'
         return this.fail(s, reason)
       }
-      const {index} = await response.json()
+      const result = await response.json()
+      if (stale()) return
+      const {index, transcript} = result
+      if (discover) {
+        if (!['identified','uncertain','none'].includes(result.status) ||
+            !['transcript','title','explanation','tradition','language'].every(key => typeof result[key] === 'string')) {
+          throw Error('Invalid discovery response')
+        }
+        s.misses = 0
+        // A silent clip replaces previous, so a slow reply cannot carry old
+        // words over a gap. Only heard words may become context for a clip.
+        if (previous === s.previous) {
+          if (result.status === 'none' || !transcript.trim()) s.previous = []
+          else s.previous = [...previous.slice(-1), transcript.trim().slice(-480)]
+        }
+        this.emit.onDiscovery(result)
+        return
+      }
       s.misses = 0
-      if (s === this.session && Number.isInteger(index) && index >= 0 && index <= 3) {
+      if (s.prayerId === 'identify' && typeof transcript === 'string' && transcript.trim()) {
+        this.emit.onTranscript(transcript.trim().slice(-512))
+      } else if (Number.isInteger(index) && index >= 0 && index < s.lineCount) {
         this.emit.onLine(index)
-      } else if (s === this.session) {
+      } else {
         this.emit.onNotice('Listening · No clear match yet')
       }
     } catch {
-      if (s !== this.session) return
+      if (stale()) return
       if (++s.misses < 3) return this.emit.onNotice('Connection interrupted · Trying the next clip…')
       this.fail(s, 'Audio could not be matched. Check your connection or try browser recognition.')
     } finally {
@@ -255,6 +329,7 @@ export class Listener {
 
       s.controller?.abort()
       s.queued = null
+      s.previous = []
       try { s.speech?.abort() } catch {}
       if (s.processor) {
         s.processor.onaudioprocess = null

@@ -1,8 +1,11 @@
 import {useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import {ArrowRight,Check} from 'lucide-react'
-import {langCodes, languages, useApp, type Region, type Lang} from './shared'
+import {langCodes, languages, languageNames, useApp, type Region, type Lang} from './shared'
+import {traditions, regionKeys} from './planner/model'
+import {direction} from './languages'
 import {Cloud} from './Cloud'
+import {InstallApp} from './InstallApp'
 import './profile.css'
 
 function PreferencesForm({welcome}:{welcome:boolean}) {
@@ -18,21 +21,21 @@ function PreferencesForm({welcome}:{welcome:boolean}) {
     toast(t('Preferences saved','पसंद सहेजी गई','পছন্দ সংরক্ষিত হয়েছে'))
     if(welcome)navigate('/')
   }}>
-    <fieldset>
-      <legend>{t('App language','ऐप की भाषा','অ্যাপের ভাষা')}</legend>
-      <div className="language-choice">{langCodes.map(code=><button type="button" aria-pressed={code===lang} key={code} lang={code} onClick={()=>update({lang:code})}>
-        {code===lang&&<Check size={16}/>}{languages[code]}
-      </button>)}</div>
-    </fieldset>
+    <label>{t('App language','ऐप की भाषा','অ্যাপের ভাষা')}
+      <select className="field" value={lang} onChange={e=>update({lang:e.target.value as Lang})}>
+        {langCodes.map(code=><option key={code} value={code} lang={code} dir={direction(code)}>
+          {languages[code]}{code!=='en'&&' · '+languageNames[code]}
+        </option>)}
+      </select>
+    </label>
     <label>{t('Preferred translation','अनुवाद की भाषा','অনুবাদের ভাষা')}
       <select value={draftTranslation} className="field" onChange={e=>setDraftTranslation(e.target.value as Lang)}>
-        {langCodes.map(code=><option key={code} value={code} lang={code}>{languages[code]}</option>)}
+        {langCodes.map(code=><option key={code} value={code} lang={code} dir={direction(code)}>{languages[code]}{code!=='en'&&' · '+languageNames[code]}</option>)}
       </select>
     </label>
     <label>{t('Family tradition','पारिवारिक परंपरा','পারিবারিক রীতি')}
       <select className="field" value={draftRegion} onChange={e=>setDraftRegion(e.target.value as Region)}>
-        <option value="bengali">{t('Bengali','बंगाली','বাঙালি')}</option>
-        <option value="north">{t('North Indian','उत्तर भारतीय','উত্তর ভারতীয়')}</option>
+        {regionKeys.map(key=><option key={key} value={key}>{traditions[key][lang]}</option>)}
       </select>
       <span>{t('You can choose a different tradition for each puja.','आप हर पूजा के लिए अलग परंपरा चुन सकते हैं।','প্রতিটি পুজোর জন্য আলাদা রীতি বেছে নিতে পারেন।')}</span>
     </label>
@@ -51,6 +54,7 @@ export function Profile({welcome=false}:{welcome?:boolean}) {
         <p className="eyebrow">SANKH · <span lang="hi">शंख</span> · <span lang="bn">শঙ্খ</span></p>
         <h1>{welcome?t('Welcome to SANKH','शंख में आपका स्वागत है','শঙ্খে স্বাগতম'):t('Your preferences','आपकी पसंद','আপনার পছন্দ')}</h1>
         <p>{t('Plan a puja in your family tradition and choose how you’d like to read each shloka.','अपनी परंपरा के अनुसार पूजा की योजना बनाएँ और श्लोक का अर्थ अपनी भाषा में पढ़ें।','পারিবারিক রীতি মেনে পুজোর আয়োজন করুন আর নিজের ভাষায় শ্লোকের অর্থ পড়ুন।')}</p>
+        <InstallApp/>
         <img alt="" src="/art/temple.webp"/>
       </div>
       <PreferencesForm welcome={welcome} key={JSON.stringify([name,region,translation])}/>

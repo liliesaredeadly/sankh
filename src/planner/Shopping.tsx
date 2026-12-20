@@ -44,7 +44,7 @@ export function Checklist({plan, update}:PlanProps) {
     const available=status==='home', skipped=status==='skip'
     const label=name[lang]
     const price=t('Price in rupees','रुपये में कीमत','টাকায় দাম')
-    const otherNames=(['en','hi','bn'] as const).filter(k=>k!==lang)
+    const otherNames=(['en','hi','bn'] as const).filter(k=>k!==lang&&name[k]!==label)
     return <li key={id} className={'pp-item'+(skipped?' pp-skipped':status?' pp-checked':'')}>
       <label>
         <input type="checkbox" disabled={skipped} aria-label={bought+' · '+label} checked={status==='bought'}

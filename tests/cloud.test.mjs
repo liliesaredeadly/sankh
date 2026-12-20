@@ -24,8 +24,14 @@ test('restore accepts complete records and rejects unsafe or incompatible data',
     savedShlokas:['gayatri'], history:['vakratunda'],
   }
   assert.deepEqual(await parseBackup(backup), backup)
+  const regional = {
+    ...backup, preferences:{...settings,lang:'ks',translation:'sat',region:'tamil'}, calendarCity:'kannada',
+    plans:[{...plan,puja:'shiva',region:'tamil'}],
+  }
+  assert.deepEqual(await parseBackup(regional), regional)
   for(const change of [
     {preferences:{...settings,lang:'unknown'}}, {history:['unknown']},
+    {preferences:{...settings,region:'unknown'}}, {calendarCity:'family'},
     {plans:[plan,plan]}, {festivals:{invalid:true}}, {unrecognized:true},
     {plans:[{...plan,status:{flowers:'skip'}}]}, {plans:[{...plan,puja:'unknown'}]},
     {plans:[{...plan,prices:{flowers:'-80'}}]}, {plans:[{...plan,step:99}]},

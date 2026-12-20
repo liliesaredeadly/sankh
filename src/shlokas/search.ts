@@ -1,4 +1,5 @@
 import { prayers } from './library.ts'
+import { localNamesFor } from './meanings.ts'
 
 // Search folds script variants and punctuation, never the displayed source text.
 function normalize(value: string) {
@@ -14,7 +15,7 @@ function normalize(value: string) {
 
 const index = prayers.map(prayer => {
   const labels = [
-    ...Object.values(prayer.title), ...Object.values(prayer.theme),
+    ...localNamesFor(prayer.title), ...localNamesFor(prayer.theme),
     ...Object.values(prayer.edition), ...prayer.aliases,
   ]
   const text = [

@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CalendarDays, CalendarPlus, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, MapPin, Search, X } from 'lucide-react'
-import { useApp, useStored, type Region } from '../shared'
+import { useApp, useStored } from '../shared'
+import { hasTranslation } from '../i18n'
+import { pujas as plans, traditions } from '../planner/model'
+import { cityKeys, defaultCity, type City } from './locations'
 import { checklist, type Category } from './catalog'
 import { iso, labelDate, offsetDay, reference, useCalendar, type CalendarEvent } from './useCalendar'
 import { calendarText } from './reminder'
@@ -101,7 +104,7 @@ function FestivalDetails({event,calendar}: {event:CalendarEvent;calendar:Calenda
   const {lang,t} = useApp()
   const [tasks,setTasks]=useStored<Record<string,boolean>>('festivals',{})
   const {info,date}=event
-  const pujas = {
+  const pujas: Partial<Record<keyof typeof plans,string>> = {
     ganesh:t('Plan Ganesh Puja','गणेश पूजा की तैयारी','গণেশপূজার প্রস্তুতি'),
     lakshmi:t('Plan Lakshmi Puja','लक्ष्मी पूजा की तैयारी','লক্ষ্মীপূজার প্রস্তুতি'),
     saraswati:t('Plan Saraswati Puja','सरस्वती पूजा की तैयारी','সরস্বতী পূজার প্রস্তুতি'),
@@ -109,7 +112,7 @@ function FestivalDetails({event,calendar}: {event:CalendarEvent;calendar:Calenda
   return <div className="fc-details">
     <div className="fc-detail-text">
       <img width="114" height="114" loading="lazy" src={'/art/'+info.art+'.webp'} alt=""/>
-      <p>{info.detail[lang]}</p>
+      <p lang={hasTranslation(lang,info.detail.en)?lang:'en'} dir="auto">{info.detail[lang]}</p>
       <a href={reference(calendar.location,date)} target="_blank" rel="noreferrer">
         {t('Check local dates','स्थानीय तिथियाँ देखें','স্থানীয় তারিখ দেখুন')} · Drik Panchang <ExternalLink size={13}/>
       </a>
@@ -119,10 +122,12 @@ function FestivalDetails({event,calendar}: {event:CalendarEvent;calendar:Calenda
       const key=event.id + '-' + i
       return <label key={key} className="fc-task">
         <input type="checkbox" checked={!!tasks[key]} onChange={()=>setTasks(old=>({...old,[key]:!old[key]}))}/>
-        <span>{task[lang]}</span>
+        <span lang={hasTranslation(lang,task.en)?lang:'en'} dir="auto">{task[lang]}</span>
       </label>
     })}
-    {info.puja && <Link className="fc-plan" to={'/planner?puja='+info.puja}>{pujas[info.puja]} <ArrowRight size={16}/></Link>}
+    {info.puja && <Link className="fc-plan" to={'/planner?puja='+info.puja}>
+      {(['en','bn','hi'].includes(lang)&&pujas[info.puja]) || t('Plan a puja','पूजा की योजना बनाएँ','পুজোর পরিকল্পনা করুন')+' · '+plans[info.puja].name[lang]}
+      <ArrowRight size={16}/></Link>}
     <Reminder event={event} calendar={calendar}/>
   </div>
 }
@@ -143,12 +148,11 @@ export function CalendarPage() {
   const list=events.filter(event=>{
     if (event===selected) return true
     if (scope ? !event.date.startsWith(scope) : !q && event.date<today) return false
-    if (filter!=='all' && event.info.category!==filter) return false
+    if (filter!=='all' && event.info.category!==filter && (filter==='vrat'||!event.info.also?.includes(filter))) return false
     return !q || [...Object.values(event.info.title),...Object.values(event.info.subtitle),event.info.aliases].join(' ').toLowerCase().normalize().includes(q)
   })
   const filters = {
-    all:t('All','सभी','সব'), bengali:t('Bengali','बंगाली','বাংলার উৎসব'),
-    north:t('North Indian','उत्तर भारतीय','উত্তর ভারতীয়'), vrat:t('Vrat','व्रत','ব্রত'),
+    all:t('All','सभी','সব'), vrat:t('Vrat','व्रत','ব্রত'),
   }
   function reset() {
     if (currentId) setParams({}, {replace:true})
@@ -176,10 +180,9 @@ export function CalendarPage() {
       <label className="fc-city">
         <MapPin size={17}/>
         <select aria-label={t('Calendar location','पंचांग का स्थान','পঞ্জিকার স্থান')} value={calendar.selection}
-          onChange={e=>{calendar.setCity(e.target.value as Region|'profile');reset()}}>
-          <option value="profile">{region==='bengali'?t('Kolkata','कोलकाता','কলকাতা'):t('New Delhi','नई दिल्ली','নয়াদিল্লি')} · {t('Profile','प्रोफ़ाइल','প্রোফাইল')}</option>
-          <option value="bengali">{t('Kolkata','कोलकाता','কলকাতা')}</option>
-          <option value="north">{t('New Delhi','नई दिल्ली','নয়াদিল্লি')}</option>
+          onChange={e=>{calendar.setCity(e.target.value as City|'profile');reset()}}>
+          <option value="profile">{calendar.cityName(defaultCity(region))} · {t('Profile','प्रोफ़ाइल','প্রোফাইল')}</option>
+          {cityKeys.map(id=><option key={id} value={id}>{calendar.cityName(id)}</option>)}
         </select>
         <ChevronDown size={15}/>
       </label>
@@ -194,11 +197,11 @@ export function CalendarPage() {
             onChange={e=>{if(currentId)setParams({}, {replace:true});setScope('');setLimit(8);setQuery(e.target.value)}}/>
         </div>
         <div className="fc-filters">
-          {(Object.keys(filters) as Filter[]).map(id=>
+          {(['all','vrat',...cityKeys] as Filter[]).map(id=>
             <button key={id} aria-pressed={filter===id} onClick={()=>{
               if (currentId) setParams({}, {replace:true})
               setFilter(id);setScope('');setLimit(8)
-            }}>{filters[id]}</button>
+            }}>{id==='all'||id==='vrat'?filters[id]:traditions[id][lang]}</button>
           )}
           {scope && <button className="fc-clear" onClick={reset}>
             {labelDate(scope.length===7?scope+'-01':scope,lang,{day:scope.length===7?undefined:'numeric',month:'short',year:'numeric'})}<X size={15}/>

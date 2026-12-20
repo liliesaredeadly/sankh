@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useApp, useStored, type Lang, type Region } from '../shared'
+import { useApp, useStored, type Lang } from '../shared'
+import {cities, defaultCity, type City} from './locations'
 import { catalog } from './catalog'
 import type { Occurrence, Range } from './panchang'
 
@@ -44,7 +45,8 @@ export const offsetDay = (date: string, days: number) => iso(new Date(Date.parse
 export const labelDate = (date: string, lang: Lang, options: Intl.DateTimeFormatOptions) =>
   new Date(date).toLocaleDateString(lang + '-IN', { timeZone:'UTC', ...options })
 
-export function reference(city: Region, date: string) {
+export function reference(city: City, date: string) {
+  if(city!=='bengali' && city!=='north')return 'https://www.drikpanchang.com/'
   const id = city === 'bengali' ? '1275004' : '1261481'
   return 'https://www.drikpanchang.com/panchang/month-panchang.html?' + new URLSearchParams({
     'geoname-id': id, date:date.split('-').reverse().join('/'),
@@ -53,9 +55,14 @@ export function reference(city: Region, date: string) {
 
 export function useCalendar(preview = false) {
   const {region, lang, t} = useApp()
-  const [selection, setCity] = useStored<Region | 'profile'>('calendarCity', 'profile')
-  const location = selection === 'profile' ? region : selection
-  const city = location === 'bengali' ? t('Kolkata','कोलकाता','কলকাতা') : t('New Delhi','नई दिल्ली','নয়াদিল্লি')
+  const [storedCity, setCity] = useStored<City | 'profile'>('calendarCity', 'profile')
+  const selection = Object.hasOwn(cities,storedCity) ? storedCity : 'profile'
+  const location = selection === 'profile' ? defaultCity(region) : selection
+  const cityName = (id:City) => {
+    const [en,hi,bn]=cities[id]
+    return t(en,hi,bn)
+  }
+  const city = cityName(location)
   const [today, setToday] = useState(todayInIndia)
   useEffect(() => {
     const timer = window.setInterval(() => setToday(todayInIndia()), 60_000)
@@ -89,7 +96,7 @@ export function useCalendar(preview = false) {
     }
   })
   return {
-    events, error, loading, city, location, setCity, selection, today, year,
+    events, error, loading, city, cityName, location, setCity, selection, today, year,
     retry: () => {setResult(undefined); retry(prev => prev + 1)},
   }
 }

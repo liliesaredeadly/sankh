@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigationType, useParams, useSearchParams } from 'react-router-dom'
 import {
-  ArrowLeft, ArrowRight, BookOpen, Bookmark, ChevronDown, ExternalLink,
-  History, Languages, Mic, Play, Search, Square, Volume2, X,
+  ArrowLeft, ArrowRight, BookOpen, Bookmark, ExternalLink,
+  History, Languages, Mic, Play, Search, Sparkles, Square, TextQuote, Volume2, X,
 } from 'lucide-react'
 import { Assistant } from '../Assistant'
 import { useMeaningVoice } from '../live/useMeaningVoice'
-import { langCodes, languages, useApp, useStored, type Lang } from '../shared'
-import { prayers, type Line, type Prayer } from './library'
+import { langCodes, languages, languageNames, useApp, useStored, type Lang } from '../shared'
+import { prayers, type Prayer } from './library'
+import { direction } from '../i18n.ts'
+import { meaningOf, readText } from './meanings'
+import { Meanings, TranslationPicker } from './Translation'
 import { searchPrayers } from './search'
+import { Exploration, useExploration, type ReplyLanguage } from './Exploration'
 import { useReadingVoice } from './speech'
 import './shlokas.css'
 
-export type Reading = { id: string, title: string, original: string, meaning: string }
+export type Reading = { id: string, title: string, original: string, meaning: string, meaningLang: Lang }
 
-const livePrayers = new Set(['vakratunda', 'gayatri', 'mahamrityunjaya'])
 
 function orderedPrayers(ids: string[]) {
   if (!Array.isArray(ids)) return []
@@ -23,11 +26,13 @@ function orderedPrayers(ids: string[]) {
 
 function preview(prayer: Prayer, lang: Lang, translation: Lang): Reading {
   const lines = prayer.lines.slice(0, prayer.id === 'vakratunda' ? 2 : 1)
+  const meaningLang = lines.every(line=>meaningOf(line,translation).code===translation) ? translation : 'en'
   return {
     id: prayer.id,
-    title: prayer.title[lang],
+    title: readText(prayer.title,lang).text,
     original: lines.map(line => line.sa).join(' '),
-    meaning: lines.map(line => line.meaning[translation]).join(' '),
+    meaning: lines.map(line => meaningOf(line,meaningLang).text).join(' '),
+    meaningLang,
   }
 }
 
@@ -48,7 +53,7 @@ function Save({ prayer, full = false }: { prayer: Prayer, full?: boolean }) {
     setSaved(marked ? next : [prayer.id, ...next])
     toast(marked ? t('Bookmark removed', 'बुकमार्क हटा दिया', 'বুকমার্ক সরানো হয়েছে') : t('Saved to your shlokas', 'श्लोक सहेज लिया', 'শ্লোক সংরক্ষিত হয়েছে'))
   }
-  return <button type="button" title={label} aria-label={label + ' · ' + prayer.title[lang]}
+  return <button type="button" title={label} aria-label={label + ' · ' + readText(prayer.title,lang).text}
     className={full ? 'btn secondary' : 'sl-icon sl-save'} aria-pressed={marked} onClick={toggle}>
     <Bookmark size={18} fill={marked ? 'currentColor' : 'none'} />
     {full && (marked ? t('Saved', 'सहेजा गया', 'সংরক্ষিত') : label)}
@@ -60,18 +65,34 @@ export function Shlokas() {
   const [search, setSearch] = useSearchParams()
   const [history] = useStored<string[]>('history', [])
   const [saved] = useStored<string[]>('savedShlokas', [])
-  const query = search.get('q') ?? ''
+  // Router updates run in a transition. Keep the input synchronous so a
+  // subsequent keystroke or IME composition can't overwrite a pending one.
+  const navigation = useNavigationType()
+  const [query,setQuery] = useState(() => search.get('q') ?? '')
+  const [expanded,setExpanded] = useState(false)
+  const [replyLanguage,setReplyLanguage] = useState<ReplyLanguage>('')
+  useEffect(() => {
+    if (navigation === 'POP') setQuery(search.get('q') ?? '')
+  }, [navigation,search])
   const tab = search.get('list') ?? 'all'
-  const matches = searchPrayers(query)
+  const { result, ask } = useExploration(query, tab, replyLanguage)
+  const askLabel = t('Ask Gemini', 'Gemini से पूछें', 'Gemini-কে জিজ্ঞাসা করুন')
+  const replyLabel = t('Reply language', 'उत्तर की भाषा', 'উত্তরের ভাষা')
+  const matches = query.length>600 ? [] : searchPrayers(query)
   const filtered = tab === 'saved' || tab === 'recent'
     ? orderedPrayers(tab === 'saved' ? saved : history).filter(prayer => matches.includes(prayer))
     : matches
   function update(name: string, value: string) {
+    if (name === 'q') setQuery(value)
     const params = new URLSearchParams(search)
-    if (value && !(name === 'list' && value === 'all')) params.set(name, value)
+    // Keep pasted texts and long questions out of shared links and browser history.
+    if (name==='q' && (expanded || value.length>120 || /[\r\n]/.test(value))) params.delete(name)
+    else if (value && !(name === 'list' && value === 'all')) params.set(name, value)
     else params.delete(name)
-    setSearch(params, { replace: true, preventScrollReset: true })
+    if(params.toString()!==search.toString())setSearch(params, { replace: true, preventScrollReset: true })
   }
+  const searchLabel=t('Search shlokas', 'श्लोक खोजें', 'শ্লোক খুঁজুন')
+  const passageMode=expanded||query.length>600||query.includes('\n')
   const tabs = [
     { id: 'all', label: t('All shlokas', 'सभी श्लोक', 'সব শ্লোক'), icon: BookOpen },
     { id: 'saved', label: t('Saved', 'सहेजे गए', 'সংরক্ষিত'), icon: Bookmark },
@@ -82,19 +103,60 @@ export function Shlokas() {
       <img src="/art/book.webp" alt="" />
       <div>
         <h1>{t('Shloka Explorer', 'श्लोक खोजें', 'শ্লোক খুঁজুন')}</h1>
-        <p>{t('Read Sanskrit line by line, with pronunciation and meaning.', 'उच्चारण और अर्थ के साथ संस्कृत की हर पंक्ति पढ़ें।', 'উচ্চারণ ও অর্থসহ সংস্কৃত শ্লোকের প্রতিটি পঙ্‌ক্তি পড়ুন।')}</p>
-        <div className="sl-search" role="search">
-          <Search size={20} aria-hidden="true" />
-          <input aria-label={t('Search shlokas', 'श्लोक खोजें', 'শ্লোক খুঁজুন')} type="search" maxLength={600}
-            placeholder={t('Enter a name, opening words or verse', 'नाम, पहले शब्द या पूरा श्लोक लिखें', 'নাম, প্রথম কয়েকটি শব্দ বা শ্লোক লিখুন')}
-            value={query} onChange={e => update('q', e.target.value)} />
-          {query && <button type="button" className="sl-icon" aria-label={t('Clear search', 'खोज हटाएँ', 'খোঁজ মুছুন')} onClick={() => update('q', '')}><X size={18} /></button>}
-        </div>
+        <p>{t('Ask about a verse in any script. You can name a tradition or request an answer in another language.',
+          'किसी भी लिपि में श्लोक पूछें। आप परंपरा और उत्तर की भाषा भी बता सकते हैं।',
+          'যেকোনো লিপিতে শ্লোক নিয়ে প্রশ্ন করুন। চাইলে পরম্পরা ও উত্তরের ভাষা উল্লেখ করুন।')}</p>
+        <form role="search" onSubmit={ask}>
+          <div className="sl-search">
+            {!passageMode && <label htmlFor="sl-question"><Search size={20} aria-hidden="true" /></label>}
+            {passageMode
+              ? <textarea id="sl-question" role="searchbox" aria-label={searchLabel} dir="auto" rows={5} autoFocus
+                  placeholder={t('Paste a passage and add your question', 'पाठ चिपकाएँ और अपना प्रश्न लिखें', 'পাঠ পেস্ট করে আপনার প্রশ্ন লিখুন')}
+                  value={query} onChange={e=>update('q',e.target.value)}
+                  onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();e.currentTarget.form?.requestSubmit()}}}/>
+              : <input id="sl-question" aria-label={searchLabel} type="search" enterKeyHint="search" dir="auto"
+                  placeholder={t('Enter a name, opening words or verse', 'नाम, पहले शब्द या पूरा श्लोक लिखें', 'নাম, প্রথম কয়েকটি শব্দ বা শ্লোক লিখুন')}
+                  value={query} onChange={e => update('q', e.target.value)}
+                  onPaste={e=>{
+                    const paste=e.clipboardData.getData('text/plain')
+                    if(!/[\r\n]/.test(paste)&&paste.length<=120)return
+                    e.preventDefault()
+                    const field=e.currentTarget
+                    const next=query.slice(0,field.selectionStart??0)+paste+query.slice(field.selectionEnd??query.length)
+                    setExpanded(true)
+                    update('q',next)
+                  }}/>}
+            {query && <button type="button" className="sl-icon" aria-label={t('Clear search', 'खोज हटाएँ', 'খোঁজ মুছুন')} onClick={() => update('q', '')}><X size={18} /></button>}
+          </div>
+          <div className="sl-ask-actions">
+            <label className="sl-reply-language">
+              <Languages size={17} aria-hidden="true"/>
+              <span>{replyLabel}</span>
+              <select aria-label={replyLabel} value={replyLanguage}
+                onChange={e=>setReplyLanguage(e.target.value as ReplyLanguage)}>
+                <option value="">{t('Automatic','स्वचालित','স্বয়ংক্রিয়')}</option>
+                {langCodes.map(code=><option key={code} value={code} lang={code} dir={direction(code)}>
+                  {languages[code]}{code!=='en'&&' · '+languageNames[code]}
+                </option>)}
+                <option value="hinglish" lang="hi-Latn">Hinglish</option>
+              </select>
+            </label>
+            {passageMode && (query.length>600||query.includes('\n'))
+              ? <span aria-live="polite">{query.length.toLocaleString()} / 12,000</span>
+              : <button type="button" onClick={()=>setExpanded(!expanded)} aria-expanded={passageMode}>
+                <TextQuote size={17} aria-hidden="true"/>
+                {passageMode?t('Short search','छोटी खोज','ছোট অনুসন্ধান'):t('Long passage','लंबा पाठ','দীর্ঘ পাঠ')}
+              </button>}
+            <button type="submit" disabled={!query.trim() || result?.status==='loading'}>
+              <Sparkles size={16} aria-hidden="true"/>{askLabel}
+            </button>
+          </div>
+        </form>
         <Link className="sl-live" to="/live">
           <span className="sl-live-mic"><Mic aria-hidden="true" size={21} /></span>
           <span>
             <strong>{t('Live Shloka', 'लाइव श्लोक', 'লাইভ শ্লোক')}</strong>
-            <span>{t('Follow three prayers with Bengali or Hindi subtitles.', 'तीन प्रार्थनाओं का पाठ सुनते हुए हिन्दी या बांग्ला में अर्थ पढ़ें।', 'তিনটি প্রার্থনার পাঠ শুনতে শুনতে বাংলা বা হিন্দিতে অর্থ পড়ুন।')}</span>
+            <span>{t('Follow a chant, find a verse or add your family’s version.', 'पाठ के साथ पढ़ें, श्लोक खोजें या अपना पारिवारिक पाठ जोड़ें।', 'পাঠের সঙ্গে পড়ুন, শ্লোক খুঁজুন বা পারিবারিক পাঠ যোগ করুন।')}</span>
           </span>
           <ArrowRight size={19} aria-hidden="true" />
         </Link>
@@ -105,27 +167,30 @@ export function Shlokas() {
       {tabs.map(({ id, label, icon: Icon }) => <button key={id} aria-pressed={id === tab}
         type="button" onClick={() => update('list', id)}><Icon size={17} />{label}</button>)}
     </div>
+    <section className="sl-exploration" aria-live="polite" hidden={!result}>
+      {result && <Exploration result={result}/>}
+    </section>
     {query.trim() && filtered.length > 0 && <p className="sl-match" role="status">
       {t('Possible matches', 'संभावित परिणाम', 'সম্ভাব্য মিল')} ({filtered.length}) · {t('Choose a text or enter more words.', 'कोई पाठ चुनें या और शब्द लिखें।', 'একটি পাঠ বেছে নিন বা আরও শব্দ লিখুন।')}
     </p>}
     <div className="sl-cards">
       {filtered.map(prayer => <article key={prayer.id} className="sl-card panel">
         <Link to={{ pathname: '/shlokas/' + prayer.id, search: search.toString() }}>
-          <span className="eyebrow">{prayer.theme[lang]}</span>
-          <h2>{prayer.title[lang]}</h2>
-          <p lang="sa">{preview(prayer, lang, lang).original}</p>
+          <span className="eyebrow">{readText(prayer.theme,lang).text}</span>
+          <h2>{readText(prayer.title,lang).text}</h2>
+          <p lang="sa" dir="ltr">{preview(prayer, lang, lang).original}</p>
           <ArrowRight className="sl-arrow" size={18} />
         </Link>
         <Save prayer={prayer} />
       </article>)}
     </div>
-    {!filtered.length && <div className="sl-empty panel" role="status">
+    {!filtered.length && !result && !passageMode && <div className="sl-empty panel" role="status">
       <BookOpen size={30} />
       <p>{query.trim()
-        ? t('No matching text here. Try another spelling or the first few words of a verse.', 'मेल खाता पाठ नहीं मिला। दूसरी वर्तनी या श्लोक के पहले कुछ शब्द आज़माएँ।', 'এখানে মিল পাওয়া যায়নি। অন্য বানান বা শুরুর কয়েকটি শব্দ লিখুন।')
+        ? t('No matching text in the short readings. Ask Gemini to explore other texts and traditions.', 'छोटे पाठों में मेल नहीं मिला। अन्य पाठों और परंपराओं के लिए Gemini से पूछें।', 'ছোট পাঠগুলিতে মিল নেই। অন্য পাঠ ও পরম্পরা সম্পর্কে Gemini-কে জিজ্ঞাসা করুন।')
         : tab === 'saved' ? t('Bookmark a shloka to keep it here.', 'यहाँ रखने के लिए श्लोक को बुकमार्क करें।', 'কোনও শ্লোক এখানে রাখতে বুকমার্ক করুন।')
         : t('Your recently opened shlokas will appear here.', 'हाल में पढ़े श्लोक यहाँ दिखेंगे।', 'সম্প্রতি পড়া শ্লোক এখানে দেখা যাবে।')}</p>
-      <button type="button" className="btn secondary" onClick={() => setSearch({}, { replace: true })}>{t('Browse all shlokas', 'सभी श्लोक देखें', 'সব শ্লোক দেখুন')}</button>
+      <button type="button" className="btn secondary" onClick={() => {setQuery(''); setSearch({}, { replace: true })}}>{t('Browse all shlokas', 'सभी श्लोक देखें', 'সব শ্লোক দেখুন')}</button>
     </div>}
   </div>
 }
@@ -164,29 +229,8 @@ function MeaningAudio({ index, code, playback, requested, onPlay }: MeaningAudio
   </>
 }
 
-function Meaning({ line, showAll, ...audio }: MeaningAudioProps & { line: Line, showAll: boolean }) {
-  const { translation, t } = useApp()
-  const order: (Lang | 'hinglish')[] = [translation]
-  if (showAll) order.push(...langCodes.filter(code => code !== translation), 'hinglish')
-  return <>
-    <div className="sl-meaning">
-      {order.map(code => <div key={code} lang={code === 'hinglish' ? 'hi-Latn' : code}>
-        <span>{code === 'hinglish' ? 'Hinglish' : languages[code]}</span>
-        <p>{line.meaning[code]}</p>
-        {(code === 'bn' || code === 'hi') && <MeaningAudio code={code} {...audio} />}
-      </div>)}
-    </div>
-    <details className="sl-words">
-      <summary>{t('Word by word', 'शब्दार्थ', 'শব্দার্থ')} <ChevronDown size={16} /></summary>
-      <dl>{line.words.map((word, i) => <div key={i}>
-        <dt lang="sa">{word.sa}</dt><dd lang={translation}>{word[translation]}</dd>
-      </div>)}</dl>
-    </details>
-  </>
-}
-
 function Reader({ prayer }: { prayer: Prayer }) {
-  const { lang, t, translation, setTranslation } = useApp()
+  const { lang, t, translation } = useApp()
   const [showAll, setShowAll] = useState(true)
   const { active, voice, speak: speakSanskrit, stop: stopSanskrit } = useReadingVoice(prayer)
   const playback = useMeaningVoice('library', prayer.id)
@@ -206,25 +250,27 @@ function Reader({ prayer }: { prayer: Prayer }) {
     setRequested(index + '-' + code)
     playback.play(index, code)
   }
-  const hasLive = livePrayers.has(prayer.id)
+  const significance = readText(prayer.significance,translation)
+  const sound = readText(prayer.sound,lang)
+  const edition = readText(prayer.edition,lang)
   const stopLabel = t('Stop', 'रोकें', 'থামান')
   const context = [
     prayer.title.en, prayer.edition.en, prayer.source,
-    ...prayer.lines.map(line => line.sa + ' — ' + line.meaning[translation]),
-    prayer.significance[translation],
+    ...prayer.lines.map(line => line.sa + ' — ' + meaningOf(line,translation).text),
+    significance.text,
   ].join('\n')
   return <>
     <header className="sl-title">
       <div>
-        <p className="eyebrow">{prayer.theme[lang]}</p>
-        <h1>{prayer.title[lang]}</h1>
+        <p className="eyebrow">{readText(prayer.theme,lang).text}</p>
+        <h1>{readText(prayer.title,lang).text}</h1>
       </div>
       <div className="sl-actions">
-        {hasLive && <Link className="btn sl-live-action" to={'/live?prayer=' + prayer.id}>
+        <Link className="btn sl-live-action" to={'/live?prayer=' + prayer.id}>
           <Mic size={18} aria-hidden="true" />
           {t('Listen live', 'लाइव सुनें', 'লাইভ শুনুন')}
-        </Link>}
-        {voice && <button type="button" className={hasLive ? 'btn secondary' : 'btn'} onClick={() => speak(-1)}>
+        </Link>
+        {voice && <button type="button" className="btn secondary" onClick={() => speak(-1)}>
           {active === -1 ? <Square size={16} /> : <Volume2 size={18} />}
           {active === -1 ? stopLabel : t('Listen', 'सुनें', 'শুনুন')}
         </button>}
@@ -235,9 +281,7 @@ function Reader({ prayer }: { prayer: Prayer }) {
       <section>
         <div className="sl-options">
           <label><Languages size={18} />{t('Meaning', 'अर्थ', 'অর্থ')}
-            <select value={translation} onChange={e => { clearMeaning(); setTranslation(e.target.value as Lang) }}>
-              {langCodes.map(code => <option key={code} value={code} lang={code}>{languages[code]}</option>)}
-            </select>
+            <TranslationPicker onChange={clearMeaning}/>
           </label>
           <label><input type="checkbox" checked={showAll} onChange={e => { clearMeaning(); setShowAll(e.target.checked) }} />
             {t('Show all languages', 'सभी भाषाएँ दिखाएँ', 'সব ভাষা দেখান')}</label>
@@ -250,31 +294,31 @@ function Reader({ prayer }: { prayer: Prayer }) {
               {active === i ? <Square size={16} /> : <Volume2 size={18} />}
             </button>}
           </header>
-          <h2 lang="sa">{line.sa}</h2>
-          <p className="sl-roman" lang="sa-Latn">{line.roman}</p>
-          <div className="sl-readings">
+          <h2 lang="sa" dir="ltr">{line.sa}</h2>
+          <p className="sl-roman" lang="sa-Latn" dir="ltr">{line.roman}</p>
+          <div className="sl-readings" dir="ltr">
             <span lang="bn">বাংলা লিপি</span><span lang="sa-Beng">{line.bengali}</span>
             <span lang="hi">हिन्दी उच्चारण</span><span lang="hi">{line.hindi}</span>
           </div>
-          <Meaning line={line} index={i} showAll={showAll} playback={playback}
-            requested={requested} onPlay={playMeaning} />
+          <Meanings line={line} showAll={showAll} controls={code=>
+            <MeaningAudio code={code} index={i} playback={playback} requested={requested} onPlay={playMeaning}/>}/>
         </article>)}
       </section>
       <aside>
         <section className="panel sl-note sl-significance">
-          <h2>{t('Significance', 'महत्त्व', 'তাৎপর্য')}</h2>
-          <p lang={translation}>{prayer.significance[translation]}</p>
+          <h2>{t('Significance', 'महत्त्व', 'তাৎপর্য')}{significance.code!==translation && <small lang="en"> · English</small>}</h2>
+          <p lang={significance.code} dir={direction(significance.code)}>{significance.text}</p>
         </section>
         <section className="panel sl-note">
           <h2>{t('Pronunciation', 'उच्चारण', 'উচ্চারণ')}</h2>
-          <p>{prayer.sound[lang]}</p>
+          <p lang={sound.code} dir={direction(sound.code)}>{sound.text}</p>
           <p className="sl-voice" role="status">{voice
             ? t('Playback uses a synthetic voice. For traditional chanting, learn from a teacher.', 'यह एक कृत्रिम आवाज़ है। पारंपरिक स्वर गुरु से सीखें।', 'এটি যান্ত্রিক কণ্ঠ। প্রথাগত সুর গুরুর কাছে শিখুন।')
             : t('To hear the Sanskrit, enable a Sanskrit or Hindi voice on this device.', 'संस्कृत पाठ सुनने के लिए इस डिवाइस पर संस्कृत या हिन्दी की आवाज़ सक्षम करें।', 'সংস্কৃত পাঠ শুনতে এই যন্ত্রে সংস্কৃত বা হিন্দি কণ্ঠস্বর চালু করুন।')}</p>
         </section>
         <section className="panel sl-note">
           <h2>{t('Sanskrit source', 'संस्कृत का स्रोत', 'সংস্কৃত পাঠের উৎস')}</h2>
-          <a href={prayer.source} target="_blank" rel="noopener noreferrer">{prayer.edition[lang]} <ExternalLink size={15} /></a>
+          <a href={prayer.source} target="_blank" rel="noopener noreferrer" lang={edition.code} dir={direction(edition.code)}>{edition.text} <ExternalLink size={15} /></a>
           <p className="sl-voice">{t('SANKH provides its own reading aids and simple meanings for this edition. Other recitations may vary.', 'इस पाठ के सरल अर्थ और उच्चारण के संकेत SANKH ने तैयार किए हैं। अन्य परंपराओं में पाठ अलग हो सकता है।', 'এই পাঠের সহজ অর্থ আর উচ্চারণের সহায়িকা SANKH-এর তৈরি। অন্য প্রথায় পাঠভেদ থাকতে পারে।')}</p>
         </section>
         <Assistant mode="verse" context={context} />

@@ -59,7 +59,14 @@ main.wrap {padding:30px 0 52px;min-height:calc(100dvh - 170px)}
 .language-menu {position:relative}
 .language-trigger {gap:8px;font-size:14px;font-weight:550;min-height:44px}
 .language-trigger:hover {color:var(--wine)}
-.language-options {position:absolute;top:calc(100% + 8px);right:-15px;min-width:195px;border-radius:14px;padding:6px;box-shadow:0 15px 42px #5725251a}
+.language-options {position:absolute;top:calc(100% + 8px);inset-inline-end:-12px;width:min(310px,calc(100vw - 70px));border-radius:14px;padding:8px;box-shadow:0 15px 42px #5725251a;display:flex;flex-direction:column;max-height:min(560px,100dvh - 118px)}
+.language-options input {width:100%;margin-bottom:6px;min-height:40px}
+.language-results {overflow-y:auto;overscroll-behavior:contain}
+.language-results small {font-size:13px;color:var(--muted);margin-inline-start:auto}
+.language-results button {gap:9px;min-height:44px}
+.language-results button[aria-pressed=true] {background:#f8ede4;color:var(--wine);font-weight:650}
+.language-results p {padding:12px}
+.language-note {display:flex;gap:7px;margin-block:-5px 15px;align-items:center;color:var(--muted);font-size:14px}
 .language-options button,.language-options a {display:flex;align-items:center;justify-content:space-between;border-radius:8px;width:100%;padding:10px 12px}
 .language-options button:hover,.language-options a:hover {background:#f8ede2}
 .language-options a {border-top:1px solid var(--line);border-radius:0;font-weight:600;color:var(--wine);font-size:14px}
@@ -119,4 +126,23 @@ main.wrap {padding:30px 0 52px;min-height:calc(100dvh - 170px)}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+html:not([lang=en]) :is(h1,h2,h3,.eyebrow,.today-label) {letter-spacing:normal;line-height:1.45}
+html:not([lang=en]) .eyebrow {font-size:.9rem}
+html:not([lang=en]) .navigation a {white-space:normal;min-width:0;overflow-wrap:anywhere;text-align:center;line-height:1.25}
+html:not([lang=en]) .navigation {min-width:0}
+html:not([lang=en]) .navigation a span {max-width:100%}
+[dir=rtl] :is(.lucide-chevron-right,.lucide-chevron-left,.lucide-arrow-right,.lucide-arrow-left) {transform:scaleX(-1)}
+[dir=rtl] :is(.wordmark,.mini-brand,[lang=sa],[lang=sa-Latn],input[type=tel]) {direction:ltr}
+html[dir=rtl] :is(.quick-link,.upcoming-item,.personalise) svg {margin-left:0;margin-right:auto}
+html[dir=rtl] .reading-panel>img {right:auto;left:0}
+html[dir=rtl] .home-save {right:auto;left:12px}
+/* Keep the lamp on the opposite side from the reading direction. */
+html[dir=rtl] .welcome-banner {direction:ltr;transform:scaleX(-1)}
+html[dir=rtl] .banner-content {direction:rtl;transform:scaleX(-1)}
+html[dir=rtl] .greeting-lotus {margin-right:12px;margin-left:0}
+html[dir=rtl] .fc-summary {text-align:start}
+html[dir=rtl] .fc-detail-text img {float:left;margin-inline:10px}
+@media(max-height:520px) {
+  .language-options {max-height:calc(100dvh - 85px)}
 }

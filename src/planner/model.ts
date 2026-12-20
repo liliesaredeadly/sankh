@@ -1,16 +1,31 @@
-import type { Lang, Region } from '../shared'
+import type { Lang } from '../shared'
+import { allLanguages, localized } from '../i18n.ts'
 
 export type Local = Record<Lang, string>
-export const l = (en: string, hi: string, bn: string): Local => ({en, hi, bn})
+export const l = localized
 export const traditions = {
   bengali: l('Bengali', 'बंगाली', 'বাঙালি'),
   north: l('North Indian', 'उत्तर भारतीय', 'উত্তর ভারতীয়'),
+  assamese: l('Assamese','असमिया','অসমীয়া'),
+  odia: l('Odia','ओड़िया','ওড়িয়া'),
+  marathi: l('Maharashtrian','महाराष्ट्रीय','মহারাষ্ট্রীয়'),
+  gujarati: l('Gujarati','गुजराती','গুজরাতি'),
+  tamil: l('Tamil','तमिल','তামিল'),
+  telugu: l('Telugu','तेलुगु','তেলুগু'),
+  kannada: l('Kannada','कन्नड़','কন্নড়'),
+  malayali: l('Malayali','मलयाली','মালয়ালি'),
+  punjabi: l('Punjabi','पंजाबी','পাঞ্জাবি'),
+  family: l('Family tradition','पारिवारिक परंपरा','পারিবারিক রীতি'),
 }
+export type Region = keyof typeof traditions
+export const regionKeys = Object.keys(traditions) as Region[]
+
 export const pujas = {
   satyanarayana: {
     name: l('Satyanarayana Puja','सत्यनारायण पूजा','সত্যনারায়ণ পুজো'),
     alias: ['satyanarayan', 'satyanarain', 'satyanarayon', 'সত্যনারায়ণ', 'সত্যনারায়ন', 'सत्यनारायण'],
     art: 'kalash', shloka: 'shantakaram',
+    offering:l('Set out fresh flowers and tulsi leaves for Vishnu. Offer them with the prayer used in your home.','विष्णु के लिए फूल और तुलसी रखें। अपने घर की प्रार्थना के साथ अर्पित करें।','বিষ্ণুর জন্য তাজা ফুল ও তুলসীপাতা রাখুন। বাড়ির প্রার্থনার সঙ্গে নিবেদন করুন।'),
     sources: {
       'India Temple Association': 'https://itaindiatemple.org/pdf/puja_samagri/1287048808SriSatyaNarayanPuja.pdf',
       'NR Sai Centre': 'https://www.nrsaicentre.org.uk/wp-content/uploads/2021/02/Satyanarayan-puja-items-preparation-and-prasadam-method.pdf',
@@ -24,6 +39,7 @@ export const pujas = {
     name: l('Lakshmi Puja','लक्ष्मी पूजा','লক্ষ্মী পুজো'),
     alias: ['lakshmi', 'laxmi', 'lokkhi', 'lokhhi', 'लक्ष्मी', 'লক্ষ্মী','লক্ষী','লক্ষ্মি'],
     art: 'lotus', shloka: 'mahalakshmi',
+    offering:l('Offer fresh flowers to Lakshmi. Include a lotus if available and customary.','लक्ष्मी जी को ताज़े फूल चढ़ाएँ। परंपरा हो और उपलब्ध हो तो कमल भी चढ़ाएँ।','লক্ষ্মীকে তাজা ফুল দিন। প্রচলন থাকলে আর পাওয়া গেলে পদ্মও দিন।'),
     sources: {
       'Drik Panchang': 'https://www.drikpanchang.com/festivals/lakshmipuja/info/lakshmi-puja-vidhi.html?lang=en',
       'Drik Panchang · Diwali': 'https://www.drikpanchang.com/festivals/lakshmipuja/info/lakshmi-puja-samagri.html?lang=en',
@@ -37,6 +53,7 @@ export const pujas = {
     name: l('Ganesh Puja','गणेश पूजा','গণেশ পুজো'),
     alias: ['ganesh','ganpati','ganapati','गणेश','गणपति','গণেশ','গণপতি'],
     art: 'ganesha', shloka: 'vakratunda',
+    offering:l('Place fresh flowers and durva grass before Ganesha as your family does.','घर की रीति के अनुसार गणेश जी को ताज़े फूल और दूर्वा अर्पित करें।','ঘরের রীতি মেনে গণেশকে ফুল আর দূর্বা দিন।'),
     sources: {
       'Drik Panchang': 'https://www.drikpanchang.com/festivals/ganesh-chaturthi/ganesha-chaturthi-puja-vidhi.html?lang=en',
       'DT Next': 'https://www.dtnext.in/amp/story/news/chennai/different-traditions-one-ganesha',
@@ -49,6 +66,7 @@ export const pujas = {
     name: l('Saraswati Puja','सरस्वती पूजा','সরস্বতী পুজো'),
     alias: ['saraswati','sarasvati','swaraswati','saraswathi','saraswoti','soroshoti','सरस्वती','সরস্বতী','basantpanchami','vasantpanchami'],
     art: 'book', shloka: 'saraswati',
+    offering:l('Set books and a pen near Saraswati. Offer flowers with a prayer for learning.','सरस्वती जी के पास पुस्तकें और कलम रखें। विद्या की प्रार्थना करते हुए फूल चढ़ाएँ।','সরস্বতীর কাছে বই ও কলম রাখুন। বিদ্যার প্রার্থনা করে ফুল নিবেদন করুন।'),
     sources: {
       'Drik Panchang': 'https://www.drikpanchang.com/hindu-goddesses/saraswati/puja-vidhi/shodashopachara/saraswati-puja-vidhi.html',
       'Indian Express': 'https://indianexpress.com/article/lifestyle/life-style/basant-panchami-2023-saraswati-puja-vidhi-shubh-muhurat-timings-samagri-and-mantra-8401069/',
@@ -56,13 +74,94 @@ export const pujas = {
     },
     bengali: l('At Saraswati Puja, some families arrange books and pens near the altar and offer kul, the Indian jujube.','सरस्वती पूजा पर कुछ परिवार वेदी के पास किताबें और कलम रखते हैं और बेर चढ़ाते हैं।','অনেক বাড়িতে সরস্বতী পুজোয় ঠাকুরের পাশে বই আর কলম রাখা হয় এবং কুল নিবেদন করা হয়।'),
     north: l('For Basant Panchami, some households choose yellow flowers and saffron-coloured sweets.','बसंत पंचमी पर कुछ परिवार पीले फूल और केसरिया मिठाई चढ़ाते हैं।','বসন্ত পঞ্চমীতে কিছু পরিবারে হলুদ ফুল আর কেশর রঙের মিষ্টি দেওয়া হয়।'),
-  }
+  },
+  shiva: {
+    name: l('Shiva Puja','शिव पूजा','শিব পুজো'),
+    alias: ['shiva','shivpuja','shivratri','mahadev','शिव','महादेव','শিব','মহাদেব','சிவன்','ശിവൻ','ಶಿವ','శివ','ଶିବ'],
+    art:'kalash', shloka:'om-namah-shivaya',
+    offering:l('Offer water and bilva leaves to Shiva if customary. Ask your family which form of Shiva they worship.',
+      'रीति हो तो शिव को जल और बेलपत्र चढ़ाएँ। परिवार से पूछें कि वे शिव के किस स्वरूप की पूजा करते हैं।',
+      'রীতি থাকলে শিবকে জল ও বেলপাতা দিন। বাড়িতে শিবের কোন রূপের পুজো হয় জেনে নিন।'),
+  },
+  rama: {
+    name: l('Rama Puja','राम पूजा','রাম পুজো'),
+    alias: ['rama','rampuja','ramnavami','राम','রাম','ராமர்','രാമൻ','ರಾಮ','రామ','ରାମ'],
+    art:'book', shloka:'rama',
+    offering:l('Place flowers before Rama. Read a favourite passage from the Ramayana or sing a bhajan together.',
+      'राम को फूल अर्पित करें। रामायण का कोई प्रिय अंश पढ़ें या साथ मिलकर भजन गाएँ।',
+      'রামকে ফুল দিন। রামায়ণের প্রিয় অংশ পড়ুন অথবা সবাই মিলে ভজন গান।'),
+  },
+  krishna: {
+    name: l('Krishna Puja','कृष्ण पूजा','কৃষ্ণ পুজো'),
+    alias: ['krishna','kanha','gopal','janmashtami','कृष्ण','जन्माष्टमी','কৃষ্ণ','জন্মাষ্টমী','கிருஷ்ண','கண்ணன்','കൃഷ്ണ','ಕೃಷ್ಣ','కృష్ణ','କୃଷ୍ଣ'],
+    art:'lotus', shloka:'gita-2-47',
+    offering:l('Share a story of Krishna’s childhood. Some families offer butter and rock sugar to Bala Krishna.',
+      'कृष्ण के बचपन की एक कथा सुनाएँ। कुछ परिवार बाल कृष्ण को माखन और मिश्री चढ़ाते हैं।',
+      'কৃষ্ণের বাল্যলীলার গল্প বলুন। কিছু পরিবারে বালক কৃষ্ণকে মাখন ও মিছরি দেওয়া হয়।'),
+  },
+  durga: {
+    name: l('Durga Puja','दुर्गा पूजा','দুর্গা পুজো'),
+    alias: ['durga','durgapujo','navratri','navaratri','दुर्गा','নবরাত্রি','দুর্গা','துர்க்கை','ദുർഗ','ದುರ್ಗಾ','దుర్గ','ଦୁର୍ଗା'],
+    art:'bell', shloka:'sarva-mangala',
+    offering:l('Offer flowers to Durga with a prayer. If joining a group pushpanjali, confirm the time and follow the leader.',
+      'दुर्गा को प्रार्थना के साथ फूल चढ़ाएँ। सामूहिक पुष्पांजलि का समय पता करें और वहाँ के निर्देश मानें।',
+      'দুর্গাকে প্রার্থনার সঙ্গে ফুল দিন। সমবেত পুষ্পাঞ্জলিতে যোগ দিলে সময় জেনে যিনি পরিচালনা করেন তাঁর নির্দেশ মানুন।'),
+  },
+  hanuman: {
+    name: l('Hanuman Puja','हनुमान पूजा','হনুমান পুজো'),
+    alias: ['hanuman','bajrangbali','anjaneya','हनुमान','बजरंगबली','হনুমান','அனுமன்','ഹനുമാൻ','ಹನುಮಂತ','హనుమంత','ହନୁମାନ'],
+    art:'diya', shloka:null,
+    offering:l('Offer flowers in gratitude to Hanuman. Read the Hanuman Chalisa if your family does so, or sing a bhajan.',
+      'कृतज्ञता के साथ हनुमान जी को फूल चढ़ाएँ। घर की रीति हो तो हनुमान चालीसा पढ़ें या भजन गाएँ।',
+      'কৃতজ্ঞতা জানিয়ে হনুমানকে ফুল দিন। বাড়ির রীতি হলে হনুমান চালিসা পাঠ করুন বা ভজন গান।'),
+  },
+  jagannath: {
+    name: l('Jagannath Puja','जगन्नाथ पूजा','জগন্নাথ পুজো'),
+    alias: ['jagannath','jagannat','jagannatha','rathyatra','rathayatra','जगन्नाथ','জগন্নাথ','ଜଗନ୍ନାଥ'],
+    art:'temple', shloka:null,
+    offering:l('Remember Jagannath, Balabhadra and Subhadra. Offer flowers and sing a song your family knows.',
+      'जगन्नाथ, बलभद्र और सुभद्रा का स्मरण करें। फूल अर्पित करें और परिवार का परिचित भजन गाएँ।',
+      'জগন্নাথ, বলভদ্র ও সুভদ্রাকে স্মরণ করুন। ফুল দিন ও পরিবারের চেনা কোনও ভজন গান।'),
+  },
+  vishnu: {
+    name: l('Vishnu Puja','विष्णु पूजा','বিষ্ণু পুজো'),
+    alias: ['vishnu','visnu','bishnu','विष्णु','বিষ্ণু','விஷ்ணு','വിഷ്ണു','ವಿಷ್ಣು','విష్ణు','ବିଷ୍ଣୁ'],
+    art:'lotus', shloka:'shantakaram',
+    offering:l('Offer flowers and tulsi to Vishnu if customary. For an Ekadashi observance, check the food and timing with your family before preparing prasad.',
+      'परंपरा हो तो विष्णु को फूल और तुलसी चढ़ाएँ। एकादशी व्रत में प्रसाद बनाने से पहले परिवार से भोजन और समय के नियम पूछें।',
+      'রীতি থাকলে বিষ্ণুকে ফুল ও তুলসী দিন। একাদশীর ব্রতে প্রসাদ তৈরির আগে খাবার ও সময়ের নিয়ম পরিবারের সঙ্গে মিলিয়ে নিন।'),
+  },
+  surya: {
+    name: l('Surya Puja','सूर्य पूजा','সূর্য পুজো'),
+    alias: ['surya','surjapuja','suryapuja','सूर्य','সূর্য','சூரிய','സൂര്യ','ಸೂರ್ಯ','సూర్య','ସୂର୍ଯ୍ୟ'],
+    art:'kalash', shloka:'gayatri',
+    offering:l('If customary, offer water to Surya from a small vessel and give thanks for daylight. For Chhath, follow your family’s full observance separately.',
+      'रीति हो तो छोटे पात्र से सूर्य को जल अर्पित कर दिन के प्रकाश के लिए आभार जताएँ। छठ का पूरा विधान परिवार से अलग से जानें।',
+      'রীতি থাকলে ছোট পাত্র থেকে সূর্যকে জল দিন ও দিনের আলোর জন্য কৃতজ্ঞতা জানান। ছটের সম্পূর্ণ পদ্ধতি আলাদাভাবে পরিবারের কাছ থেকে জেনে নিন।'),
+  },
 }
 
 export type Puja = keyof typeof pujas
 export const keys = Object.keys(pujas) as Puja[]
 export const normalize = (text: string) => text.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\d]/gu,'')
-export const matching = (text: string) => keys.filter(key => pujas[key].alias.some(name => normalize(text).includes(normalize(name))))
+const searchNames = keys.map(key => {
+  const names = Object.values(pujas[key].name)
+  const full = new Set(names.map(normalize))
+  // Most languages put a separate word for Puja after the deity's name.
+  // Retain multi-word names and allow short names as an exact query.
+  const bare = names.filter(name=>name.includes(' ')).map(name=>name.slice(0,name.lastIndexOf(' ')))
+  const terms = new Set([...pujas[key].alias,...bare].map(normalize))
+  return {key, full, terms:[...terms, ...full]}
+})
+
+export function matching(text: string) {
+  const query = normalize(text)
+  if (!query) return []
+  // A localized button must round-trip even when a short name occurs inside another word.
+  const exact = searchNames.filter(row=>row.full.has(query))
+  if (exact.length) return exact.map(row=>row.key)
+  return searchNames.filter(row=>row.terms.some(term=>query===term || term.length>=3 && query.includes(term))).map(row=>row.key)
+}
 
 export type Plan = {
   id: string
@@ -97,9 +196,14 @@ export const categories = {
 }
 export type Category = keyof typeof categories
 export type Item = { id: string, category: Category, name: Local, quantity: Local, price: number }
+const quantityFormats = new Map<Lang,Intl.NumberFormat>()
 const item = (category: Category, id: string, name: Local, amount: number, unit: keyof typeof units, price: number): Item => {
-  const format = (lang: Lang) => [amount.toLocaleString(lang), units[unit][lang]].join(' ').trim()
-  return {id, category, name, quantity:l(format('en'),format('hi'),format('bn')), price: Math.ceil(price)}
+  const format = (lang: Lang) => {
+    const formatter=quantityFormats.get(lang) ?? new Intl.NumberFormat(lang)
+    quantityFormats.set(lang,formatter)
+    return [formatter.format(amount), units[unit][lang]].join(' ').trim()
+  }
+  return {id, category, name, quantity:allLanguages(format), price: Math.ceil(price)}
 }
 const common = [
   item('flowers','flowers',l('Fresh flowers','ताज़े फूल','তাজা ফুল'),1,'bundle',50),
@@ -136,7 +240,24 @@ const extra = {
   lakshmi: [item('flowers','lotus',l('Lotus','कमल','পদ্ম'),1,'each',50)],
   ganesh: [item('flowers','durva',l('Durva grass','दूर्वा','দূর্বা'),1,'bundle',10)],
   saraswati: [item('tools','book',l('Book and pen','पुस्तक और कलम','বই ও কলম'),1,'set',65)],
+  shiva: [item('optional','bilva',l('Bilva leaves','बेलपत्र','বেলপাতা'),1,'bundle',20)],
+  rama: [item('optional','ramayana',l('Ramayana','रामायण','রামায়ণ'),1,'each',0)],
+  krishna: [
+    item('optional','butter',l('Butter','माखन','মাখন'),50,'g',35),
+    item('optional','mishri',l('Rock sugar','मिश्री','মিছরি'),50,'g',10),
+  ],
+  durga: [item('optional','hibiscus',l('Red hibiscus','लाल गुड़हल','লাল জবা'),1,'bundle',35)],
+  hanuman: [item('optional','chalisa',l('Hanuman Chalisa','हनुमान चालीसा','হনুমান চালিসা'),1,'each',0)],
+  jagannath: [item('optional','bhajan',l('Bhajan book','भजन की पुस्तक','ভজনের বই'),1,'each',0)],
+  vishnu: [item('optional','tulsi',l('Tulsi leaves','तुलसी के पत्ते','তুলসীপাতা'),10,'each',10)],
+  surya: [item('optional','vessel',l('Small water vessel','छोटा जलपात्र','ছোট জলপাত্র'),1,'each',75)],
+} satisfies Record<Puja,Item[]>
+
+export function offeringSupplies(puja:Puja) {
+  const specific = puja==='satyanarayana' ? ['tulsi'] : extra[puja].map(i=>i.id)
+  return ['flowers','garland',...specific]
 }
+
 const regional = {
   lakshmi: {
     bengali: item('regional','paste',l('Rice paste for alpana','अल्पना के लिए चावल का घोल','আলপনার পিটুলি'),100,'ml',15),
@@ -148,12 +269,94 @@ const regional = {
   }
 }
 
+// These are optional starting points for a household. Neither the language
+// preference nor a location determines which practices a family follows.
+const regionNotes = {
+  bengali:l('If you draw alpana at home, leave space for it near the altar.',
+    'घर में अल्पना बनाते हों तो वेदी के पास जगह रखें।','বাড়িতে আলপনা দেওয়ার রীতি থাকলে বেদির কাছে জায়গা রাখুন।'),
+  north:l('Choose a bhajan or aarti your household sings and have the words ready.',
+    'घर में गाया जाने वाला भजन या आरती चुनें और उसके बोल तैयार रखें।','বাড়িতে যে ভজন বা আরতি গান তার কথা কাছে রাখুন।'),
+  assamese:l('For a shared naam, choose a familiar verse and agree who will lead the singing.',
+    'मिलकर नाम गाने के लिए परिचित पद चुनें और तय करें कि गायन कौन शुरू करेगा।','একসঙ্গে নামগানের জন্য চেনা পদ বেছে নিন ও কে শুরু করবেন ঠিক করুন।'),
+  odia:l('If your household makes a jhoti, set out rice paste and choose a place for the design.',
+    'घर में झोटी बनती हो तो चावल का घोल रखें और आकृति बनाने की जगह चुनें।','বাড়িতে ঝোটি আঁকা হলে চালের গোলা রাখুন এবং আঁকার স্থান ঠিক করুন।'),
+  marathi:l('Choose a Marathi aarti your family sings. Keep the words handy for guests.',
+    'परिवार की परिचित मराठी आरती चुनें। मेहमानों के लिए बोल पास रखें।','পরিবারের পরিচিত মরাঠি আরতি বেছে নিন। অতিথিদের জন্য কথা লিখে রাখুন।'),
+  gujarati:l('If your family decorates the entrance with a toran, put it up before guests arrive.',
+    'घर में तोरण लगाने की रीति हो तो अतिथियों के आने से पहले द्वार सजाएँ।','তোরণ লাগানোর রীতি থাকলে অতিথিরা আসার আগে দরজা সাজান।'),
+  tamil:l('If customary, draw a kolam at the entrance before arranging the offerings.',
+    'रीति हो तो नैवेद्य सजाने से पहले द्वार पर कोलम बनाएँ।','রীতি থাকলে নৈবেদ্য সাজানোর আগে দরজায় কোলম আঁকুন।'),
+  telugu:l('If you make a muggu for the occasion, choose a design and prepare the entrance.',
+    'इस अवसर पर मुग्गु बनाते हों तो आकृति चुनें और द्वार तैयार करें।','এই অনুষ্ঠানে মুগ্গু আঁকলে নকশা বেছে নিয়ে দরজার জায়গা তৈরি করুন।'),
+  kannada:l('Set aside flowers for a rangoli if you make one. Keep the flowers to be offered separately.',
+    'रंगोली बनाते हों तो उसके फूल अलग रखें। पूजा के लिए फूल अलग निकालें।','রঙ্গোলি বানালে তার জন্য ফুল তুলে রাখুন। নিবেদনের ফুল আলাদা রাখুন।'),
+  malayali:l('If your family uses a nilavilakku, prepare the brass lamp and a stable place for it.',
+    'घर में निलविलक्कु जलाते हों तो पीतल का दीपक और उसके लिए स्थिर स्थान तैयार रखें।','বাড়িতে নিলভিলাক্কু জ্বালালে পিতলের প্রদীপ ও বসানোর স্থির জায়গা তৈরি রাখুন।'),
+  punjabi:l('For a family gathering, choose a Punjabi bhajan and decide who will lead the singing.',
+    'परिवार के साथ गाने के लिए पंजाबी भजन चुनें और तय करें कि कौन शुरू करेगा।','পরিবারের সঙ্গে গাইতে একটি পাঞ্জাবি ভজন বেছে নিন ও কে শুরু করবেন ঠিক করুন।'),
+  family:l('Choose a prayer and offering with your family. Add any special supplies to your shopping list.',
+    'परिवार के साथ प्रार्थना और भोग चुनें। अपनी विशेष सामग्री खरीदारी सूची में जोड़ें।','পরিবারের সঙ্গে প্রার্থনা ও ভোগ বেছে নিন। বিশেষ সামগ্রী কেনাকাটার তালিকায় যোগ করুন।'),
+} satisfies Record<Region,Local>
+
+export function regionalNote(puja: Puja, region: Region): Local {
+  const entry = pujas[puja]
+  if ('bengali' in entry && (region==='bengali' || region==='north')) return entry[region]
+  return regionNotes[region]
+}
+
+export function regionalItems(puja: Puja, region: Region): Item[] {
+  if ((puja==='lakshmi'||puja==='saraswati') && (region==='bengali'||region==='north')) return [regional[puja][region]]
+  if (region==='odia') return [item('regional','jhoti',l('Rice paste for jhoti','झोटी के लिए चावल का घोल','ঝোটির চালের গোলা'),100,'ml',15)]
+  if (region==='gujarati') return [item('regional','toran',l('Toran','तोरण','তোরণ'),1,'each',70)]
+  if (region==='tamil'||region==='telugu') return [item('regional','rice-powder',l('Rice flour for decoration','सजावट के लिए चावल का आटा','সাজানোর চালের গুঁড়ো'),100,'g',10)]
+  if (region==='kannada') return [item('regional','rangoli',l('Rangoli flowers','रंगोली के फूल','রঙ্গোলির ফুল'),1,'bundle',50)]
+  return []
+}
+
+// The regional sweet is a serving suggestion, never a mandatory ritual item.
+const sweets = {
+  bengali:l('Sandesh','संदेश','সন্দেশ'),
+  north:l('Laddoo','लड्डू','লাড্ডু'),
+  assamese:l('Pitha','पीठा','পিঠা'),
+  odia:l('Khaja','खाजा','খাজা'),
+  marathi:l('Modak','मोदक','মোদক'),
+  gujarati:l('Peda','पेड़ा','পেড়া'),
+  tamil:l('Kozhukattai','कोझुकट्टै','কোঝুকাট্টাই'),
+  telugu:l('Kajjikayalu','कज्जिकायालु','কাজ্জিকায়ালু'),
+  kannada:l('Obbattu','ओब्बट्टु','ওব্বট্টু'),
+  malayali:l('Unniyappam','उन्नियप्पम','উন্নিয়াপ্পম'),
+  punjabi:l('Sesame laddoo','तिल का लड्डू','তিলের নাড়ু'),
+}
+const fruit = l('fruit','फल','ফল')
+
 // Portions are small household estimates, independent of formal ritual measures.
 export function recipe({puja,region,people:n}: Plan) {
   const milk = (ml: number) => item('recipe','milk',l('Pasteurised milk','पाश्चुरीकृत दूध','পাস্তুরিত দুধ'),ml*n,'ml',ml*n*.065)
   const sugar = item('recipe','sugar',l('Sugar','चीनी','চিনি'),15*n,'g',n)
   const gur = item('recipe','jaggery',l('Jaggery','गुड़','গুড়'),12*n,'g',1.2*n)
   const bn = region === 'bengali'
+  if (region==='family') return {
+    title:l('Fruit plate','फलों की थाली','ফলের থালা'),
+    ingredients:[item('recipe','banana',l('Bananas','केले','কলা'),n,'each',6*n)],
+    steps:[
+      l('Wash and dry the fruit.','फल धोकर सुखा लें।','ফল ধুয়ে শুকিয়ে নিন।'),
+      l('Arrange one portion per person. Add the other offerings your family chooses.',
+        'हर व्यक्ति के लिए एक हिस्सा रखें। परिवार के चुने हुए अन्य भोग भी सजाएँ।','প্রত্যেকের জন্য এক ভাগ সাজান। পরিবারের পছন্দের অন্য নৈবেদ্যও রাখুন।'),
+    ]
+  }
+  if (puja==='rama' && (region==='tamil'||region==='telugu'||region==='kannada'||region==='malayali')) return {
+    title:l('Panakam','पानकम','পানকম'),
+    ingredients:[
+      item('recipe','drinking',l('Drinking water','पीने का पानी','পানীয় জল'),120*n,'ml',0), gur,
+      item('recipe','lemon',l('Lemon','नींबू','লেবু'),Math.ceil(n/4),'each',Math.ceil(n/4)*6),
+      item('recipe','cardamom',l('Cardamom','इलायची','এলাচ'),Math.ceil(n/2),'each',Math.ceil(n/2)*2),
+    ],
+    steps:[
+      l('Dissolve the jaggery in drinking water and strain.','पीने के पानी में गुड़ घोलकर छान लें।','পানীয় জলে গুড় গুলে ছেঁকে নিন।'),
+      l('Stir in crushed cardamom and lemon juice to taste. Serve in small cups.',
+        'कुटी इलायची और स्वादानुसार नींबू का रस मिलाएँ। छोटे प्यालों में परोसें।','থেঁতো এলাচ আর স্বাদমতো লেবুর রস মিশিয়ে ছোট কাপে দিন।'),
+    ]
+  }
   if (puja==='satyanarayana' && bn) return {
     title:l('Banana shinni','केले की सिन्नी','কলার সিন্নি'),
     ingredients:[milk(50),gur,
@@ -165,7 +368,7 @@ export function recipe({puja,region,people:n}: Plan) {
       l('Blend in the flour. Stir in milk gradually and serve fresh.','आटा मिलाएँ। धीरे-धीरे दूध डालकर फेंटें और ताज़ा परोसें।','আটা মিশিয়ে অল্প অল্প দুধ দিয়ে মেখে নিন। টাটকা পরিবেশন করুন।')
     ]
   }
-  if (puja==='satyanarayana') return {
+  if (puja==='satyanarayana' && region==='north') return {
     title:l('Sooji halwa','सूजी का हलवा','সুজির হালুয়া'),
     ingredients:[item('recipe','sooji',l('Semolina','सूजी','সুজি'),25*n,'g',2*n),sugar,
       item('recipe','food-ghee',l('Cooking ghee','खाने का घी','রান্নার ঘি'),10*n,'g',7*n),
@@ -185,11 +388,11 @@ export function recipe({puja,region,people:n}: Plan) {
       l('Let it cool until comfortable to handle, then roll into small balls.','थोड़ा ठंडा होने पर छोटे लड्डू बाँधें।','হাতে ধরার মতো ঠান্ডা হলে ছোট ছোট নাড়ু পাকান।')
     ]
   }
-  if (puja==='ganesh') {
-    const title = bn ? l('Sandesh','संदेश','সন্দেশ') : l('Laddoo','लड्डू','লাড্ডু')
+  if (!(puja==='lakshmi'||puja==='saraswati') || !(bn||region==='north')) {
+    const sweet = sweets[region]
     return {
-      title:l(title.en+' & fruit',title.hi+' और फल',title.bn+' ও ফল'),
-      ingredients:[item('recipe','sweet',title,n,'each',20*n),item('recipe','banana',l('Bananas','केले','কলা'),n,'each',6*n)],
+      title:allLanguages(lang => sweet[lang] + (lang==='hi'?' और ':lang==='bn'?' ও ':' & ') + fruit[lang]),
+      ingredients:[item('recipe','sweet',sweet,n,'each',20*n),item('recipe','banana',l('Bananas','केले','কলা'),n,'each',6*n)],
       steps:[
         l('Arrange one fresh sweet per person on a clean plate.','साफ़ थाली में हर व्यक्ति के लिए एक ताज़ी मिठाई रखें।','পরিষ্কার থালায় প্রত্যেকের জন্য একটি করে টাটকা মিষ্টি রাখুন।'),
         l('Rinse and dry the bananas. Serve alongside the sweets.','केले धोकर सुखाएँ और मिठाई के साथ परोसें।','কলা ধুয়ে শুকিয়ে মিষ্টির সঙ্গে দিন।')
@@ -212,9 +415,9 @@ export function recipe({puja,region,people:n}: Plan) {
 
 export function materials(plan: Plan): Item[] {
   const {puja, region} = plan
-  const local = (puja === 'lakshmi' || puja === 'saraswati') ? [regional[puja][region]] : []
+  const local = regionalItems(puja,region)
   return [...common, ...extra[puja], ...local, ...recipe(plan).ingredients, ...plan.custom.map(({id, name, quantity}): Item =>
-    ({id, name: l(name,name,name), quantity:l(quantity,quantity,quantity), price:0, category:'optional'}))]
+    ({id, name:allLanguages(()=>name), quantity:allLanguages(()=>quantity), price:0, category:'optional'}))]
 }
 
 export function summary(plan: Plan) {

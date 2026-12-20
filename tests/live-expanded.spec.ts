@@ -1,0 +1,156 @@
+import {test,expect,type Page} from '@playwright/test'
+
+async function mockSpeech(page:Page){
+  await page.route('**/api/status',route=>route.fulfill({json:{assistant:false}}))
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia(){throw Error('Unexpected capture')}}})
+    Object.defineProperty(window,'SpeechRecognition',{value:class {
+      lang=''
+      onstart=()=>{}
+      onresult=(_event:unknown)=>{}
+      start(){
+        this.onstart()
+        document.documentElement.dataset.speech=this.lang
+        document.addEventListener('chant',this.hear)
+      }
+      hear=(event:Event)=>this.onresult({resultIndex:0,results:[[{transcript:(event as CustomEvent).detail}]]})
+      abort(){document.removeEventListener('chant',this.hear)}
+    }})
+  })
+}
+const chant=(page:Page,text:string)=>page.evaluate(detail=>{document.dispatchEvent(new CustomEvent('chant',{detail}))},text)
+async function fits(page:Page){
+  await page.evaluate(()=>document.fonts.ready)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(0)
+}
+
+test('phone searches a chapter by number, navigates the whole reading and follows beyond line four',async({page})=>{
+  await mockSpeech(page)
+  await page.setViewportSize({width:360,height:800})
+  await page.goto('/live')
+  const query=page.locator('#live-query')
+  await query.fill('গীতা ১৮.৬৬')
+  await query.press('Enter')
+  await expect(page).toHaveURL(/prayer=gita-chapter-18/)
+  await expect(page.locator('#live-sa')).toContainText('सर्वधर्मान्')
+  await expect(page.locator('#live-meaning-en')).toBeVisible()
+  await fits(page)
+  await page.getByRole('button',{name:'All lines'}).click()
+  await expect(page.locator('.lv-list [aria-current=true]')).toBeInViewport()
+  await page.locator('.lv-list button').last().click()
+  await expect(page.getByRole('combobox',{name:'Verse',exact:true})).toHaveValue('78')
+  await page.locator('#live-mic').click()
+  await chant(page,'सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज')
+  await expect(page.getByRole('combobox',{name:'Verse',exact:true})).toHaveValue('66')
+  await expect(page.locator('.lv-controls')).toContainText('Matched')
+  await fits(page)
+})
+test('discovery keeps shared editions separate and follows a distinctive line without guessing a tradition',async({page})=>{
+  await mockSpeech(page)
+  await page.goto('/live')
+  await page.getByRole('button',{name:'Identify by chanting'}).click()
+  await chant(page,'Om')
+  await expect(page.locator('.lv-scan')).toBeVisible()
+  await expect(page.locator('.lv-scan button')).toHaveCount(0)
+  await chant(page,'भर्गो देवस्य धीमहि')
+  await expect(page.locator('.lv-scan button')).toHaveCount(2)
+  await page.locator('.lv-scan button').first().click()
+  await expect(page.locator('#live-sa')).toHaveText('भर्गो देवस्य धीमहि')
+  await page.getByRole('combobox',{name:'Recitation version'}).selectOption('savitr-3-62-10')
+  await expect(page.locator('#live-sa')).toContainText('तत्सवितुर्वरेण्यं')
+  await page.getByRole('button',{name:'Identify by chanting'}).click()
+  await chant(page,'धर्मक्षेत्रे कुरुक्षेत्रे')
+  await expect(page).toHaveURL(/prayer=gita-chapter-1$/)
+  await expect(page.locator('#live-sa')).toContainText('धर्मक्षेत्रे')
+  await expect(page.locator('.lv-controls')).toContainText('Matched')
+  await page.locator('#live-mic').click()
+  await chant(page,'अर्जुन उवाच')
+  await expect(page.locator('#live-sa')).toContainText('धर्मक्षेत्रे')
+})
+test('a saved family version uses its own speech language, stays off the app server and can be removed',async({page})=>{
+  await mockSpeech(page)
+  const posts:string[]=[]
+  page.on('request',request=>{if(request.method()==='POST')posts.push(request.url())})
+  await page.setViewportSize({width:360,height:800})
+  await page.goto('/live?prayer=gayatri')
+  await page.getByRole('button',{name:'Add my version'}).click()
+  const dialog=page.getByRole('dialog')
+  await dialog.getByLabel('Title').fill('Evening chant')
+  await dialog.getByLabel('Family, region').fill('Our family')
+  await dialog.getByLabel('Speech language').selectOption('bn-IN')
+  await dialog.getByLabel('Chant text').fill('ওঁ শান্তি\nসবার মঙ্গল হোক :: May everyone flourish')
+  await dialog.getByRole('button',{name:'Save and follow'}).click()
+  await expect(page.locator('#live-query')).toHaveValue('Evening chant')
+  await page.reload()
+  await expect(page.getByRole('button',{name:'Gemini AI'})).toBeDisabled()
+  await page.locator('#live-mic').click()
+  await expect(page.locator('html')).toHaveAttribute('data-speech','bn-IN')
+  await chant(page,'সবার মঙ্গল হোক')
+  await expect(page.locator('.lv-caption')).toContainText('May everyone flourish')
+  await expect(page.locator('#live-bn')).toHaveCount(0)
+  await fits(page)
+  await page.getByRole('button',{name:'Edit my version'}).click()
+  await dialog.getByRole('button',{name:'Remove'}).click()
+  await dialog.getByRole('button',{name:'Confirm removal'}).click()
+  await expect(page.locator('#live-query')).toHaveValue('Vakratunda Mahakaya')
+  expect(posts).toEqual([])
+})
+test('filtering by tradition, changing speech language and changing meaning are independent',async({page})=>{
+  await mockSpeech(page)
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/live')
+  await page.getByLabel('Browse by tradition').selectOption('shaiva')
+  await expect(page.locator('#live-options')).not.toContainText('Gayatri')
+  await page.getByRole('option',{name:/Shiva Panchakshara/}).first().click()
+  await page.getByLabel('Speech language').selectOption('ta-IN')
+  await page.getByRole('combobox',{name:'Meaning'}).selectOption('bn')
+  await expect(page.locator('#live-bn')).toBeVisible()
+  await page.locator('#live-mic').click()
+  await expect(page.locator('html')).toHaveAttribute('data-speech','ta-IN')
+  await expect(page.getByLabel('Browse by tradition')).toHaveValue('shaiva')
+  await fits(page)
+})
+
+test('regional texts can be browsed independently of speech and meaning language',async({page})=>{
+  await mockSpeech(page)
+  await page.setViewportSize({width:360,height:800})
+  await page.goto('/live')
+  await page.getByLabel('Text language').selectOption('ta')
+  await expect(page.locator('#live-options [role=option]')).toHaveCount(1)
+  await page.locator('#live-options [role=option]').first().click()
+  await expect(page.locator('#live-sa')).toHaveAttribute('lang','ta')
+  await expect(page.getByLabel('Speech language')).toHaveValue('ta-IN')
+  await expect(page.getByLabel('Browse by tradition')).toHaveValue('')
+  await page.locator('#live-mic').click()
+  await expect(page.locator('html')).toHaveAttribute('data-speech','ta-IN')
+  await fits(page)
+})
+
+test('Wikisource lookup needs an explicit search and imports plain text with the chosen revision',async({page})=>{
+  const calls:string[]=[]
+  await mockSpeech(page)
+  await page.route('https://sa.wikisource.org/**',route=>{
+    const url=new URL(route.request().url())
+    const search=url.searchParams.get('action')==='query'
+    calls.push(search?url.searchParams.get('srsearch')!:url.searchParams.get('pageid')!)
+    const json=search?{query:{search:[{pageid:2114,title:'शिवताण्डवस्तोत्रम्'}]}}:
+      {parse:{revid:12345,pageid:2114,text:'<div class="ws-noexport"><p>Ignore this</p></div><p>जटाटवीगलज्जल<br/>डमड्डमड्डमड्डमन्</p><script>throw Error()</script>'}}
+    return route.fulfill({json,headers:{'access-control-allow-origin':'*'}})
+  })
+  await page.setViewportSize({width:360,height:810})
+  await page.goto('/live')
+  await page.locator('#live-query').fill('Shiva Tandava Stotram')
+  await page.locator('.lv-lookup').click()
+  expect(calls).toEqual([])
+  await page.getByRole('button',{name:'Search Wikisource'}).click()
+  await page.getByRole('button',{name:'शिवताण्डवस्तोत्रम्'}).click()
+  await expect(page.locator('.lv-editor textarea')).toHaveValue('जटाटवीगलज्जल\nडमड्डमड्डमड्डमन्')
+  expect(calls).toEqual(['शिवताण्डवस्तोत्रम्','2114'])
+  await page.getByRole('button',{name:'Save and follow'}).click()
+  await page.reload()
+  await expect(page.locator('#live-sa')).toHaveText('जटाटवीगलज्जल')
+  await expect(page.locator('.lv-note a')).toHaveAttribute('href','https://sa.wikisource.org/w/index.php?oldid=12345')
+  await expect(page.locator('.lv-voice')).toHaveCount(0)
+  expect(calls).toHaveLength(2)
+  await fits(page)
+})

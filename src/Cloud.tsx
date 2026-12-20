@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import {SiteSessionLink,useServiceStatus} from './SiteSession'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
-import { useApp, validData } from './shared'
-import { keys, materials } from './planner/model'
+import { useApp, validData, langCodes } from './shared'
+import { keys, materials, regionKeys } from './planner/model'
 import { stages } from './planner/Guide'
 import { prayers } from './shlokas/library'
 import { catalog } from './calendar/catalog'
+import { cityKeys } from './calendar/locations'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -20,9 +21,9 @@ function connect() {
 export async function parseBackup(value: unknown) {
   if (!validData(value)) return null
   const { z } = await import('zod')
-  const language = z.enum(['en','hi','bn'])
+  const language = z.enum(langCodes)
   const id = z.string().regex(/^\d{1,10}(-\d{1,10}){3}$/)
-  const region = z.enum(['bengali','north'])
+  const region = z.enum(regionKeys)
   const prayerIds = z.array(z.string().refine(id => prayers.some(p => p.id === id)))
     .max(prayers.length).refine(ids => new Set(ids).size === ids.length)
   const festivalKey = z.string().refine(key =>
@@ -50,7 +51,7 @@ export async function parseBackup(value: unknown) {
     }),
     plans:z.array(plan).refine(plans => new Set(plans.map(p=>p.id)).size===plans.length).optional(),
     history:prayerIds.optional(), savedShlokas:prayerIds.optional(),
-    calendarCity:z.enum(['profile','bengali','north']).optional(),
+    calendarCity:z.enum(['profile',...cityKeys]).optional(),
     festivals:z.record(festivalKey,z.boolean()).optional(),
   })
   const result = schema.safeParse(value)

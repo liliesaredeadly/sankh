@@ -1,6 +1,6 @@
 # Artwork
 
-The built-in OpenAI image generation tool created the source illustrations for SANKH. The app serves locally packaged WebP exports. The conch symbol is a separate custom vector in [public/conch.svg](../public/conch.svg). The decorative writing in the book illustration is artwork only. The reader uses independent, referenced Unicode text.
+SANKH serves locally packaged WebP illustrations generated from the prompts below. The conch symbol is a separate custom vector in [public/conch.svg](../public/conch.svg). The decorative writing in the book illustration is artwork only. The reader uses independent, referenced Unicode text.
 
 ## Dashboard photograph
 

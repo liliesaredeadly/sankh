@@ -22,7 +22,7 @@
 .sl-hero img {
   position: absolute;
   z-index: -1;
-  right: 5%;
+  inset-inline-end: 5%;
   top: 50%;
   transform: translateY(-50%);
   width: min(29%, 340px);
@@ -43,7 +43,7 @@
   color: var(--wine);
 }
 .sl-search:focus-within { outline: 2px solid var(--wine); outline-offset: 2px; }
-.sl-search input {
+.sl-search input, .sl-search textarea {
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -54,9 +54,64 @@
   color: var(--ink);
   padding: 14px 0;
 }
-.sl-search input:focus-visible { outline: none; }
-.sl-search input::placeholder { color: var(--muted); }
+.sl-search textarea { resize: vertical; line-height: 1.65; min-height: 112px; }
+.sl-search:has(textarea) { align-items: flex-start; }
+.sl-search:has(textarea) .sl-icon { margin-top: 5px; }
+.sl-search label { cursor: text; }
+.sl-search :is(input,textarea):focus-visible { outline: none; }
+.sl-search :is(input,textarea)::placeholder { color: var(--muted); }
 .sl-search input::-webkit-search-cancel-button { display: none; }
+.sl-ask-actions {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: .88rem;
+}
+.sl-reply-language {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--wine);
+  font-weight: 550;
+}
+.sl-reply-language select {
+  min-width: 0;
+  width: 145px;
+  min-height: 44px;
+  border: 1px solid #dfcbb6;
+  border-radius: 11px;
+  padding: 7px 9px;
+  background: #fffaf0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 450;
+  text-overflow: ellipsis;
+}
+.sl-reply-language select:hover {border-color: var(--wine)}
+@media (max-width: 980px) {
+  .sl-ask-actions {grid-template-columns: minmax(0,1fr) minmax(0,max-content);gap: 6px 10px;}
+  .sl-reply-language {grid-column: 1 / -1;}
+  .sl-reply-language select {margin-inline-start: auto;max-width: 56%;}
+}
+.sl-ask-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  color: var(--wine);
+  font-weight: 600;
+}
+.sl-ask-actions button[type="submit"] {
+  border: 1px solid #cfad9c;
+  background: #fffaf0;
+  padding: 7px 13px;
+  border-radius: 12px;
+}
+.sl-ask-actions button[type="submit"]:enabled:hover { border-color: var(--wine); }
+.sl-ask-actions button:disabled { cursor: default; opacity: .65; }
 .sl-live {
   display: flex;
   align-items: center;
@@ -80,7 +135,7 @@
   border-radius: 50%;
 }
 .sl-live-mic, .sl-live > svg, .sl-live-action svg { color: #ffdb94; }
-.sl-live > svg { margin-left: auto; }
+.sl-live > svg { margin-inline-start: auto; }
 .sl-live strong { display: block; font-size: 1.05rem; font-weight: 650; }
 .sl-live strong + span { display: block; font-size: .87rem; line-height: 1.5; color: #f8e4d3; }
 .sl-icon {
@@ -130,7 +185,8 @@
   text-decoration: none;
   color: inherit;
   border-radius: inherit;
-  padding: 24px 60px 23px 26px;
+  padding-block: 24px 23px;
+  padding-inline: 26px 60px;
   display: block;
   height: 100%;
 }
@@ -142,8 +198,8 @@
   color: var(--wine);
 }
 .sl-card p { font-size: 1.06rem; line-height: 1.7; color: #674e43; }
-.sl-save { position: absolute; top: 12px; right: 11px; }
-.sl-arrow { position: absolute; bottom: 28px; right: 24px; color: var(--gold); }
+.sl-save { position: absolute; top: 12px; inset-inline-end: 11px; }
+.sl-arrow { position: absolute; bottom: 28px; inset-inline-end: 24px; color: var(--gold); }
 .sl-card a:hover .sl-arrow { color: var(--wine); }
 .sl-empty {
   text-align: center;
@@ -316,11 +372,11 @@
 .sl-note.sl-significance { background: var(--sl-tint); }
 @media (max-width: 900px) {
   .sl-layout { grid-template-columns: 1fr; }
-  .sl-hero img { right: 2%; }
+  .sl-hero img { inset-inline-end: 2%; }
 }
 @media (max-width: 760px) {
   .sl-cards { grid-template-columns: 1fr; gap: 12px; }
-  .sl-card a { padding: 20px 52px 20px 20px; }
+  .sl-card a { padding-block: 20px; padding-inline: 20px 52px; }
   .sl-card h2 { margin: 5px 0 7px; }
   .sl-card p { font-size: 1rem; }
   .sl-hero > div { max-width: none; }
@@ -344,7 +400,7 @@
   .sl-hero.panel { padding: 20px 16px; }
   .sl-hero p { max-width: none; margin-bottom: 15px; }
   .sl-hero h1 { font-size: 1.82rem; max-width: calc(100% - 56px); }
-  .sl-hero img { width: 64px; top: 37px; right: 12px; }
+  .sl-hero img { width: 64px; top: 37px; inset-inline-end: 12px; }
   .sl-readings, .sl-meaning > div { grid-template-columns: 1fr; gap: 3px; }
   .sl-meaning > div:has(.sl-meaning-play) { grid-template-columns: minmax(0, 1fr) 42px; column-gap: 12px; }
   .sl-meaning-play { grid-column: 2; grid-row: 1 / 3; }

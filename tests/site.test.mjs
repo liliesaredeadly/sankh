@@ -36,7 +36,7 @@ test('logged-in Gemini call uses the private binding and validates the response'
   const req=request('/api/assist','POST',{mode:'verse',lang:'bn',context:'An invocation'},owner)
   const result=await route(req,env,async(_url,params)=>{
     assert.equal(params.headers['x-goog-api-key'],env.GEMINI_API_KEY)
-    return Response.json({candidates:[{content:{parts:[{text:JSON.stringify({notes:[{heading:'Title',body:'Explanation'}]})}]}}]})
+    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({notes:[{heading:'Title',body:'Explanation'}]})}]}}]})
   })
   assert.equal(result.status,200)
   assert.deepEqual(await result.json(),{notes:[{heading:'Title',body:'Explanation'}]})

@@ -1,4 +1,8 @@
 .dashboard {--maroon:#641728}
+.dashboard :is(.quick-link,.personalise,.upcoming-item,.home-heading,.activity-item,.read-content) {overflow-wrap:anywhere;min-width:0}
+.dashboard :is(.quick-link,.personalise,.upcoming-item,.activity-item)>div {min-width:0}
+html:not([lang=en]) .banner-actions {flex-wrap:wrap}
+html:not([lang=en]) .banner-actions .btn {max-width:100%;white-space:normal}
 .welcome-banner {
   position:relative;isolation:isolate;overflow:hidden;
   display:flex;align-items:center;

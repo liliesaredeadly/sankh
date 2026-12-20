@@ -1,0 +1,17 @@
+.install-app {min-width:0;margin-top:14px}
+.install-action {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:48px;max-width:100%;padding:9px 15px;
+  border:1px solid #e6d4be;border-radius:12px;background:#fcf2e6;
+  color:var(--wine);font-weight:650;font-size:15px;overflow-wrap:anywhere;
+}
+.install-action:hover,.install-action[aria-expanded=true] {background:#f8e8d5;border-color:#d3b38f}
+.install-action[aria-expanded=true] .lucide-chevron-down {transform:rotate(180deg)}
+.install-help {margin-top:14px;text-align:start;overflow-wrap:anywhere;line-height:1.55}
+.install-help strong {display:flex;align-items:center;gap:6px;color:var(--wine);font-weight:650}
+.install-help p {margin-top:5px;color:var(--muted)}
+.install-help>*+* {padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+.dashboard>.install-app {text-align:center;margin:-18px auto 22px;max-width:470px}
+.dashboard .install-action {background:transparent;border-color:transparent}
+.dashboard .install-action:hover,.dashboard .install-action[aria-expanded=true] {background:#fcf2e6}
+.dashboard .install-help {margin-top:6px;padding:16px;border-inline-start:3px solid var(--gold);background:#fff9ef}

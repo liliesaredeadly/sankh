@@ -8,7 +8,8 @@ const output='.cache/hosted-client'
 await build({build:{outDir:output,emptyOutDir:true}})
 const types={
   '.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
-  '.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml',
+  '.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png',
+  '.webmanifest':'application/manifest+json',
 }
 const assets={}
 for(const name of await readdir(output,{recursive:true,withFileTypes:true})){

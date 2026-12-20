@@ -5,6 +5,7 @@ import { usePlans } from './planner'
 import { useReadings } from './shlokas'
 import { useUpcoming } from './calendar'
 import { labelDate } from './calendar/useCalendar'
+import { InstallApp } from './InstallApp'
 import './home.css'
 
 function Lotus(){
@@ -15,7 +16,7 @@ function Lotus(){
   </svg>
 }
 function Featured(){
-  const {t,translation,toast}=useApp()
+  const {t,toast}=useApp()
   const {recent,featured}=useReadings()
   const [saved,setSaved]=useStored<string[]>('savedShlokas',[])
   const marked=saved.includes(featured.id)
@@ -36,7 +37,7 @@ function Featured(){
       <div className="read-content">
         <h3>{featured.title}</h3>
         <p className="sanskrit-preview" lang="sa">{featured.original}</p>
-        <p className="meaning-preview" lang={translation}>{featured.meaning}</p>
+        <p className="meaning-preview" dir="auto" lang={featured.meaningLang}>{featured.meaning}</p>
         <Link className="read-link" to={'/shlokas/'+featured.id}>{t('Read line by line','पंक्ति दर पंक्ति पढ़ें','পঙ্‌ক্তি ধরে পড়ুন')}<ArrowRight size={17}/></Link>
       </div>
       <button type="button" className="home-save" title={label} aria-label={label} aria-pressed={marked} onClick={bookmark}><Bookmark size={19} fill={marked?'currentColor':'none'}/></button>
@@ -97,6 +98,7 @@ export function Home(){
         <ChevronRight size={17}/>
       </Link>)}
     </nav>
+    <InstallApp home/>
     <div className="home-columns"><Featured/><Festivals calendar={calendar}/></div>
     {(plans.length>0||recent.length>0)&&<div className="home-columns activity-columns">
       {plans.length>0&&<section>

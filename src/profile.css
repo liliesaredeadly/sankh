@@ -6,12 +6,8 @@
 .prefs,.profile-cloud {padding:clamp(20px,3vw,36px)}
 .prefs {display:grid;gap:20px}
 .prefs label,.prefs legend {display:grid;min-width:0;font-size:15px;gap:8px;font-weight:600}
-.prefs fieldset {min-width:0}
 .prefs label span {color:var(--muted);font-size:13px;font-weight:420}
 .prefs .field {width:100%;font-weight:430}
-.language-choice {display:flex;gap:9px;margin-top:9px}
-.language-choice button {flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:10px;font-weight:580;min-height:46px}
-.language-choice button[aria-pressed=true] {background:#f8ede4;border-color:#954557;color:var(--wine)}
 .profile-cloud {margin-top:28px}
 .profile-cloud h2 {font-size:25px;margin-bottom:8px}
 @media(max-width:760px){
@@ -20,6 +16,5 @@
   .profile-heading {margin-bottom:22px}
   .profile-heading img {display:none}
   .profile-heading h1 {margin-block:10px}
-  .language-choice {gap:6px;font-size:14px}
   .profile-cloud {margin-top:14px}
 }

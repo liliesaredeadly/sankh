@@ -1,4 +1,4 @@
-.pp { --tint:#f9f1e4; --warm:#fcf8f1; --blush:#fbf1ef; color:var(--ink); font-size:15px; line-height:1.55; }
+.pp { --tint:#f9f1e4; --warm:#fcf8f1; --blush:#fbf1ef; color:var(--ink); font-size:15px; line-height:1.55; overflow-wrap:anywhere; }
 .pp h1 {font-size:clamp(32px,3.4vw,46px);line-height:1.24}
 .pp h2 {font-size:clamp(24px,2vw,29px);line-height:1.3}
 .pp h3 {font-size:21px}
@@ -32,7 +32,9 @@
 .pp .pp-pills button,.pp .pp-toggle {font-size:13px;padding:7px 12px;line-height:1.4;font-weight:500;min-height:35px;border-radius:100px;gap:6px}
 .pp .pp-pills button:hover,.pp .pp-toggle:hover,.pp .pp-radio:hover {border-color:var(--gold)}
 .pp .pp-pills [aria-pressed=true],.pp .pp-selected {color:var(--wine);background:var(--blush);border-color:var(--wine)}
-.pp .pp-radio {flex:1;justify-content:flex-start;padding:15px;gap:10px;font-weight:500}
+.pp fieldset {min-width:0}
+.pp .pp-traditions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px}
+.pp .pp-radio {justify-content:flex-start;min-width:0;min-height:44px;padding:9px 11px;gap:8px;font-weight:500;font-size:14px}
 .pp .pp-radio input {width:17px;height:17px;flex-shrink:0}
 .pp .pp-counter {color:var(--wine)}
 .pp .pp-counter button {width:42px;height:44px;display:grid;place-items:center}
@@ -40,10 +42,10 @@
 .pp .pp-counter input::-webkit-inner-spin-button,.pp .pp-counter input::-webkit-outer-spin-button {appearance:none}
 .pp .pp-error {color:var(--wine);font-weight:500;margin-top:8px}
 .pp .pp-preview,.pp .pp-lead {background:var(--warm)}
-.pp .pp-preview {text-align:center;align-self:stretch}
+.pp .pp-preview {text-align:center}
 .pp :is(.pp-preview,.pp-empty,.pp-lead,.pp-list-card) img {display:block;object-fit:contain;mix-blend-mode:multiply;width:135px;height:135px;margin:0 auto 12px}
 .pp .pp-preview h2,.pp .pp-preview p,.pp .pp-lead p {margin-top:8px}
-.pp .pp-preview ul {text-align:left;border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
+.pp .pp-preview ul {text-align:start;border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
 .pp .pp-preview li {display:flex;gap:12px;align-items:center;font-size:14px}
 .pp .pp-preview li+li {margin-top:13px}
 .pp .pp-preview svg {color:var(--gold)}
@@ -58,8 +60,8 @@
 .pp .pp-ingredients {margin:17px 0 22px}
 .pp .pp-ingredients div {display:flex;gap:18px;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
 .pp .pp-ingredients dd {font-weight:600;text-align:right;flex-shrink:0}
-.pp .pp-method {padding-left:20px;list-style:decimal}
-.pp .pp-method li {margin:10px 0;padding-left:5px}
+.pp .pp-method {padding-inline-start:20px;list-style:decimal}
+.pp .pp-method li {margin:10px 0;padding-inline-start:5px}
 .pp .pp-method li::marker {color:var(--wine);font-weight:600}
 .pp .pp-ready {display:grid;gap:14px}
 .pp .pp-ready .pp-between {border-top:1px solid var(--line);padding:18px 0 7px;margin-top:7px}
@@ -110,7 +112,7 @@
 .pp .pp-price:has(:disabled) {background:var(--warm)}
 .pp .pp-item .pp-icon {grid-column:1;grid-row:2;margin-top:-12px}
 .pp .pp-guide progress {margin:14px 0}
-.pp .pp-guide li button {display:flex;align-items:center;gap:10px;padding:9px 7px;text-align:left;border-radius:8px;width:100%;font-size:14px}
+.pp .pp-guide li button {display:flex;align-items:center;gap:10px;padding:9px 7px;text-align:start;border-radius:8px;width:100%;font-size:14px}
 .pp .pp-guide li span {display:grid;place-items:center;width:26px;height:26px;flex-shrink:0;background:var(--tint);border-radius:50%;font-size:13px}
 .pp .pp-guide li button[aria-current] {color:var(--wine);background:var(--blush);font-weight:600}
 .pp .pp-guide li button[aria-current] span {color:white;background:var(--wine)}
@@ -135,6 +137,7 @@
   .pp .pp-tabs a {flex-direction:column;gap:4px;padding:8px 0;font-size:13px}
   .pp .pp-people {align-items:flex-start;gap:12px}
   .pp .pp-form {gap:22px}
+  .pp .pp-traditions {grid-template-columns:repeat(2,minmax(0,1fr))}
   .pp .pp-radio {padding:12px 8px;font-size:14px;gap:6px}
   .pp .pp-list-card {padding:12px}
   .pp .pp-list-card a {gap:9px}

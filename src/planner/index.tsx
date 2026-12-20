@@ -5,8 +5,9 @@ import {
   ExternalLink, Flower2, Info, ListChecks, Minus, Plus, ShoppingBag, Trash2, UsersRound
 } from 'lucide-react'
 import { useApp, useStored, type Region } from '../shared'
+import { hasTranslation } from '../i18n'
 import { Assistant } from '../Assistant'
-import { keys, l, materials, matching, money, newId, pujas, recipe, summary, traditions, type Plan } from './model'
+import { keys, l, materials, matching, money, newId, pujas, recipe, regionalNote, regionKeys, summary, traditions, type Plan } from './model'
 import { Checklist } from './Shopping'
 import { Guide, stages } from './Guide'
 import './planner.css'
@@ -100,15 +101,13 @@ function NewPlan() {
   const [,setPlans] = useRecords()
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const [text,setText] = useState(()=>{
-    const query=(params.get('puja')||'').slice(0,160)
-    const initial = keys.find(key=>key===query)
-    return initial?pujas[initial].name[lang]:query
-  })
+  const query=(params.get('puja')||'').slice(0,160)
+  const [text,setText] = useState(query)
+  const [chosen,setChosen] = useState(()=>keys.find(key=>key===query))
   const [tradition,setTradition] = useState<Region>(region)
   const [people,setPeople] = useState('5')
   const [error,setError] = useState(false)
-  const matches=matching(text)
+  const matches=chosen?[chosen]:matching(text)
   const selected=matches.length===1 ? matches[0] : undefined
   const next=params.get('next')
   function submit(e: FormEvent) {
@@ -134,19 +133,19 @@ function NewPlan() {
       <form onSubmit={submit} className="panel pp-box pp-form">
         <div>
           <label className="pp-label" htmlFor="ceremony">{t('Which puja are you planning?','आप कौन सी पूजा कर रहे हैं?','কোন পুজোর আয়োজন করছেন?')}</label>
-          <input id="ceremony" className="field" required maxLength={160} value={text} onChange={e=>{setText(e.target.value); setError(false)}}
+          <input id="ceremony" className="field" required maxLength={160} value={chosen?pujas[chosen].name[lang]:text} onChange={e=>{setChosen(undefined); setText(e.target.value); setError(false)}}
             placeholder={t('Satyanarayana Puja at my home','घर पर सत्यनारायण पूजा','বাড়িতে সত্যনারায়ণ পুজো')}/>
           {((error&&!selected)||matches.length>1) && <p className="pp-error" role="alert">{matches.length>1
             ?t('We found several names. Choose one below.','कई नाम मिले। नीचे एक चुनें।','একাধিক নাম পাওয়া গেছে। নীচে একটি বেছে নিন।')
-            :t('We don’t have this guide yet. Choose one of the four available pujas.','यह विधि अभी उपलब्ध नहीं है। नीचे दी गई चार पूजाओं में से एक चुनें।','এই পুজোর নিয়ম এখনও নেই। নীচের চারটি পুজো থেকে একটি বেছে নিন।')}</p>}
+            :t('We don’t have this guide yet. Choose a puja below.','यह विधि अभी उपलब्ध नहीं है। नीचे एक पूजा चुनें।','এই পুজোর নিয়ম এখনও নেই। নীচে একটি পুজো বেছে নিন।')}</p>}
           <div className="pp-pills">{keys.map(key=><button type="button" key={key} aria-pressed={selected===key}
-            onClick={()=>{setText(pujas[key].name[lang]); setError(false)}}>{pujas[key].name[lang]}</button>)}</div>
+            onClick={()=>{setChosen(key); setError(false)}}>{pujas[key].name[lang]}</button>)}</div>
         </div>
         <fieldset>
           <legend className="pp-label">{t('Regional tradition','क्षेत्रीय परंपरा','আঞ্চলিক রীতি')}</legend>
-          <div className="pp-row">
-            {(['bengali','north'] as const).map(r=><label key={r} className={'pp-radio'+(tradition===r?' pp-selected':'')}>
-              <input type="radio" name="tradition" checked={tradition===r} onChange={()=>setTradition(r)} required/>{traditions[r][lang]}
+          <div className="pp-traditions">
+            {regionKeys.map(r=><label key={r} className={'pp-radio'+(tradition===r?' pp-selected':'')}>
+              <input type="radio" name="tradition" value={r} checked={tradition===r} onChange={()=>setTradition(r)} required/>{traditions[r][lang]}
             </label>)}
           </div>
         </fieldset>
@@ -167,7 +166,7 @@ function NewPlan() {
         <img src={'/art/'+(selected?pujas[selected].art:'kalash')+'.webp'} alt=""/>
         <span className="eyebrow">{selected?traditions[tradition][lang]:t('Your plan','आपकी योजना','আপনার পরিকল্পনা')}</span>
         <h2>{selected?pujas[selected].name[lang]:t('A guide for your home','आपके घर की पूजा','আপনার ঘরের পুজো')}</h2>
-        <p>{selected?pujas[selected][tradition][lang]:t('Start with a household guide and add the items your family uses.','घरेलू विधि से शुरुआत करें और अपने परिवार की सामग्री जोड़ें।','ঘরোয়া পদ্ধতি দিয়ে শুরু করে আপনার পরিবারের উপকরণ যোগ করুন।')}</p>
+        <p>{selected?regionalNote(selected,tradition)[lang]:t('Start with a household guide and add the items your family uses.','घरेलू विधि से शुरुआत करें और अपने परिवार की सामग्री जोड़ें।','ঘরোয়া পদ্ধতি দিয়ে শুরু করে আপনার পরিবারের উপকরণ যোগ করুন।')}</p>
         <ul>
           <li><ListChecks size={18}/>{t('Samagri checklist & budget','सामग्री सूची और बजट','উপকরণের তালিকা ও বাজেট')}</li>
           <li><CookingPot size={18}/>{t('Prasad recipe','प्रसाद की विधि','প্রসাদের রেসিপি')}</li>
@@ -207,10 +206,10 @@ function PlanPage({mode}:{mode:'puja'|'shopping'|'vidhi'}) {
       <Link key={to} aria-current={mode===to?'page':undefined} to={'/'+to+'/'+id}><Icon size={17}/>{label}</Link>)}</nav>
     {mode==='puja'?<Overview plan={plan}/>:mode==='shopping'?<Checklist key={id} plan={plan} update={update}/>:<Guide key={id} plan={plan} update={update}/>}
     <Disclaimer/>
-    <div className="pp-sources">
+    {'sources' in puja && <div className="pp-sources">
       {t('References','संदर्भ','তথ্যসূত্র')}
       {Object.entries(puja.sources).map(([name,url])=><a key={name} href={url} target="_blank" rel="noopener noreferrer">{name}<ExternalLink size={12}/></a>)}
-    </div>
+    </div>}
   </div>
 }
 
@@ -220,7 +219,7 @@ function Overview({plan}:{plan:Plan}) {
   const {title,ingredients,steps}=recipe(plan)
   const {estimate,done,total}=summary(plan)
   const context = [
-    puja.name.en, traditions[plan.region].en, plan.people+' participants',puja[plan.region].en,
+    puja.name.en, traditions[plan.region].en, plan.people+' participants',regionalNote(plan.puja,plan.region).en,
     'Prasad: '+title.en,
     ...materials({...plan,custom:[]}).filter(i=>plan.status[i.id]!=='skip').map(i=>[i.category,i.name.en,i.quantity.en,plan.status[i.id]??''].join(' ')),
   ].join('\n')
@@ -229,7 +228,8 @@ function Overview({plan}:{plan:Plan}) {
       <div className="panel pp-box pp-lead">
         <div>
           <span className="eyebrow">{t('Regional custom','क्षेत्रीय परंपरा','আঞ্চলিক রীতি')}</span>
-          <p>{puja[plan.region][lang]}</p>
+          <p>{regionalNote(plan.puja,plan.region)[lang]}</p>
+          <p>{puja.offering[lang]}</p>
         </div>
         <img src={'/art/'+puja.art+'.webp'} alt=""/>
       </div>
@@ -240,7 +240,7 @@ function Overview({plan}:{plan:Plan}) {
         </div>
         <dl className="pp-ingredients">{ingredients.map(i=><div key={i.id}><dt>{i.name[lang]}</dt><dd>{i.quantity[lang]}</dd></div>)}</dl>
         <h3>{t('Preparation','विधि','প্রণালী')}</h3>
-        <ol className="pp-method">{steps.map(step=><li key={step.en}>{step[lang]}</li>)}</ol>
+        <ol className="pp-method">{steps.map(step=><li key={step.en} lang={hasTranslation(lang,step.en)?lang:'en'} dir="auto">{step[lang]}</li>)}</ol>
         {plan.puja==='satyanarayana'&&plan.region==='bengali'&&<a className="pp-link" href="https://www.fda.gov/food/buy-store-serve-safe-food/handling-flour-safely-what-you-need-know" target="_blank" rel="noopener noreferrer">{t('Flour safety · FDA','आटे की सुरक्षा · FDA','আটার নিরাপদ ব্যবহার · FDA')}<ExternalLink size={13}/></a>}
       </section>
     </div>

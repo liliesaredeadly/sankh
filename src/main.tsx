@@ -1,4 +1,4 @@
-import {StrictMode, useEffect, useRef, useState} from 'react'
+import {lazy, StrictMode, Suspense, useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {BrowserRouter, Link, NavLink, Route, Routes, useLocation} from 'react-router-dom'
 import {BookOpen, CalendarDays, Check, ChevronDown, CircleUserRound, Globe, House, ListChecks, Sparkle, UserRound} from 'lucide-react'
@@ -9,21 +9,28 @@ import '@fontsource-variable/noto-sans-devanagari'
 import '@fontsource-variable/noto-serif-bengali'
 import '@fontsource-variable/noto-serif-devanagari'
 import './styles.css'
-import {AppProvider, languages, langCodes, useApp} from './shared'
+import {AppProvider, languages, languageNames, langCodes, useApp} from './shared'
+import {direction} from './languages'
 import {Planner, PujaDetails, Shopping, Vidhi} from './planner'
 import {Shlokas, ShlokaDetails} from './shlokas'
 import {CalendarPage} from './calendar'
 import {Profile} from './Profile'
 import {Home} from './Home'
-import {Live} from './live'
+const Live=lazy(()=>import('./live').then(({Live})=>({default:Live})))
 
 function LanguageMenu(){
   const {lang, t, update}=useApp()
   const [open,setOpen]=useState(false)
+  const [query,setQuery]=useState('')
+  const search=useRef<HTMLInputElement>(null)
+  const matches=langCodes.filter(code=>
+    [code,languages[code],languageNames[code]].some(name=>name.normalize().toLowerCase().includes(query.trim().normalize().toLowerCase())))
   const element=useRef<HTMLDivElement>(null)
   const toggle=useRef<HTMLButtonElement>(null)
   useEffect(()=>{
     if(!open)return
+    setQuery('')
+    search.current?.focus({preventScroll:true})
     function dismiss(e:Event){if(!element.current?.contains(e.target as Node))setOpen(false)}
     function keyboard(e:KeyboardEvent){if(e.key==='Escape'){setOpen(false); toggle.current?.focus()}}
     document.addEventListener('pointerdown',dismiss)
@@ -36,13 +43,21 @@ function LanguageMenu(){
     }
   },[open])
   return <div className="language-menu" ref={element}>
-    <button className="language-trigger" ref={toggle} aria-expanded={open} aria-label={t('Language','भाषा','ভাষা')+' · '+languages[lang]} onClick={()=>setOpen(v=>!v)}>
+    <button className="language-trigger" ref={toggle} aria-expanded={open} aria-controls={open?'language-list':undefined} aria-label={t('Language','भाषा','ভাষা')+' · '+languages[lang]} onClick={()=>setOpen(v=>!v)}>
       <Globe size={18}/>{languages[lang]}<ChevronDown size={15}/>
     </button>
-    {open&&<div className="language-options panel">
-      {langCodes.map(code=><button key={code} lang={code} onClick={()=>{update({lang:code});setOpen(false);toggle.current?.focus()}}>
-        {languages[code]}{code===lang&&<Check size={17}/>}
-      </button>)}
+    {open&&<div className="language-options panel" id="language-list">
+      <input ref={search} type="search" dir="auto" className="field" aria-label={t('Language','भाषा','ভাষা')}
+        placeholder={t('Language','भाषा','ভাষা')+' / English'} value={query} onChange={e=>setQuery(e.target.value)}/>
+      <div className="language-results">
+        {matches.map(code=><button key={code} lang={code} aria-pressed={code===lang}
+          onClick={()=>{update({lang:code});setOpen(false);toggle.current?.focus()}}>
+          <bdi dir={direction(code)}>{languages[code]}</bdi>
+          {code!=='en'&&<small lang="en">{languageNames[code]}</small>}
+          {code===lang&&<Check size={17}/>}
+        </button>)}
+        {!matches.length&&<p role="status">{t('No matches','कोई मिलान नहीं','কোনও মিল নেই')}</p>}
+      </div>
       <Link to="/welcome" onClick={()=>setOpen(false)}>{t('Language settings','भाषा सेटिंग','ভাষার সেটিংস')}</Link>
     </div>}
   </div>
@@ -86,6 +101,9 @@ function Layout(){
       </div>
     </header>
     <main className="wrap" id="content" tabIndex={-1}>
+      {!['en','bn','hi'].includes(lang)&&<div className="language-note">
+        <Globe size={14}/>{t('Some text is shown in English.','कुछ पाठ अंग्रेज़ी में है।','কিছু লেখা ইংরেজিতে দেখানো হচ্ছে।')}
+      </div>}
       <Routes>
         <Route path="/" element={<Home/>}/>
         <Route path="/welcome" element={<Profile welcome/>}/>
@@ -94,7 +112,7 @@ function Layout(){
         <Route path="/puja/:id" element={<PujaDetails/>}/>
         <Route path="/shopping/:id?" element={<Shopping/>}/>
         <Route path="/shlokas" element={<Shlokas/>}/>
-        <Route path="/live" element={<Live/>}/>
+        <Route path="/live" element={<Suspense fallback={<p role="status">{t('Loading…','लोड हो रहा है…','লোড হচ্ছে…')}</p>}><Live/></Suspense>}/>
         <Route path="/shlokas/:id" element={<ShlokaDetails/>}/>
         <Route path="/vidhi/:id?" element={<Vidhi/>}/>
         <Route path="/calendar" element={<CalendarPage/>}/>
@@ -109,3 +127,10 @@ function Layout(){
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><BrowserRouter><AppProvider><Layout/></AppProvider></BrowserRouter></StrictMode>)
+
+if(import.meta.env.PROD && 'serviceWorker' in navigator){
+  const register=()=>navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'})
+    .catch(()=>console.warn('SANKH offline storage is unavailable in this browser.'))
+  if(document.readyState==='complete')void register()
+  else window.addEventListener('load',register,{once:true})
+}

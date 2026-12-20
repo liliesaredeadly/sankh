@@ -1,9 +1,11 @@
-import type { Lang, Region } from '../shared'
+import type { Lang } from '../shared'
+import type { Puja } from '../planner/model.ts'
+import type { City } from './locations.ts'
+import { localized as copy } from '../i18n.ts'
 
 // Only curated observances are shown. The Panchang supplies the dates separately.
-const copy = (en: string, hi: string, bn: string) => ({ en, hi, bn })
 type Copy = Record<Lang, string>
-export type Category = Region | 'vrat' | 'shared'
+export type Category = City | 'vrat' | 'shared'
 export type Observance = {
   title: Copy
   subtitle: Copy
@@ -11,7 +13,8 @@ export type Observance = {
   detail: Copy
   task: Copy
   art: 'lotus' | 'kalash' | 'book' | 'diya'
-  puja?: 'lakshmi' | 'ganesh' | 'saraswati'
+  puja?: Puja
+  also?: City[]
   aliases?: string
 }
 
@@ -21,7 +24,68 @@ const family = copy('Family celebration', 'पारिवारिक पर्
 const devotion = copy('Prayer & devotion', 'पूजा और भक्ति', 'পূজা ও ভক্তি')
 
 export const catalog: Record<string, Observance> = {
+  pongal: {
+    category:'tamil', art:'kalash', subtitle:harvest, puja:'surya',
+    title:copy('Pongal','पोंगल','পোঙ্গল'),
+    detail:copy('Many Tamil families cook new rice and thank the Sun for the harvest.','कई तमिल परिवार नई फसल का चावल पकाकर सूर्य के प्रति आभार प्रकट करते हैं।','অনেক তামিল পরিবার নতুন চাল রান্না করে সূর্যকে ধন্যবাদ জানান।'),
+    task:copy('Set aside rice and a pot for pongal','पोंगल के लिए चावल और बर्तन रखें','পোঙ্গলের জন্য চাল আর হাঁড়ি রাখুন'),
+  },
+  magh_bihu: {
+    category:'assamese', art:'diya', subtitle:harvest, aliases:'bhogali bihu',
+    title:copy('Magh Bihu','माघ बिहू','মাঘ বিহু'),
+    detail:copy('In Assam, neighbours share a harvest meal, often with pitha and other rice treats.','असम में परिवार और पड़ोसी मिलकर फसल का पर्व मनाते हैं और पीठा बाँटते हैं।','অসমে পরিবার ও প্রতিবেশীরা পিঠা ও নানা পদ ভাগ করে ফসলের উৎসব পালন করেন।'),
+    task:copy('Plan the shared meal','सामूहिक भोज की योजना बनाएँ','সবার খাবারের পরিকল্পনা করুন'),
+  },
+  uttarayan: {
+    category:'gujarati', art:'diya', subtitle:harvest, puja:'surya',
+    title:copy('Uttarayan','उत्तरायण','উত্তরায়ণ'),
+    detail:copy('In Gujarat, many families mark Uttarayan with kites and sesame sweets.','गुजरात में कई परिवार पतंग और तिल की मिठाइयों के साथ उत्तरायण मनाते हैं।','গুজরাটে অনেকে ঘুড়ি আর তিলের মিষ্টি দিয়ে উত্তরায়ণ পালন করেন।'),
+    task:copy('Arrange sesame sweets to share','तिल की मिठाई बाँटने का प्रबंध करें','তিলের মিষ্টি ভাগ করে দেওয়ার ব্যবস্থা করুন'),
+  },
+  ugadi: {
+    category:'telugu', also:['kannada'], art:'kalash', subtitle:spring, aliases:'yugadi',
+    title:copy('Ugadi','उगादि','উগাদি'),
+    detail:copy('Telugu and Kannada families welcome the new year. Some prepare dishes combining bitter and sweet flavours.','तेलुगु और कन्नड़ परिवार नववर्ष का स्वागत करते हैं। कुछ घरों में कड़वे और मीठे स्वादों का व्यंजन बनता है।','তেলুগু ও কন্নড় পরিবারে নববর্ষে অনেকে তেতো ও মিষ্টি স্বাদের পদ বানান।'),
+    task:copy('Choose the new year dish with your family','परिवार के साथ नववर्ष का व्यंजन चुनें','সপরিবারে নববর্ষের পদ ঠিক করুন'),
+  },
+  gudi_padwa: {
+    category:'marathi', art:'kalash', subtitle:spring,
+    title:copy('Gudi Padwa','गुड़ी पड़वा','গুড়ি পাড়ওয়া'),
+    detail:copy('Many Maharashtrian families raise a decorated gudi to welcome the new year.','महाराष्ट्र में कई परिवार सजी हुई गुड़ी लगाकर नए साल का स्वागत करते हैं।','মহারাষ্ট্রে অনেকে সাজানো গুড়ি তুলে নতুন বছরকে স্বাগত জানান।'),
+    task:copy('Gather cloth and flowers for the gudi','गुड़ी के लिए कपड़ा और फूल रखें','গুড়ির জন্য কাপড় ও ফুল রাখুন'),
+  },
+  vishu: {
+    category:'malayali', art:'diya', subtitle:spring, puja:'krishna',
+    title:copy('Vishu','विषु','বিষু'),
+    detail:copy('Many Kerala homes arrange a Vishukkani with fruit, flowers and a lamp to see on waking.','केरल में कई परिवार सुबह दर्शन के लिए फल, फूल और दीपक से विषुक्कणि सजाते हैं।','কেরলে অনেকে সকালে দেখার জন্য ফল, ফুল ও প্রদীপ দিয়ে বিষুক্কানি সাজান।'),
+    task:copy('Plan the Vishukkani arrangement','विषुक्कणि की सजावट तय करें','বিষুক্কানির সাজ ঠিক করুন'),
+  },
+  baisakhi: {
+    category:'punjabi', art:'lotus', subtitle:harvest, aliases:'baisakhi',
+    title:copy('Vaisakhi','बैसाखी','বৈশাখী'),
+    detail:copy('Punjab celebrates the harvest. Sikh communities also commemorate the founding of the Khalsa.','पंजाब में यह फसल का पर्व है। सिख समुदाय खालसा की स्थापना भी याद करता है।','পাঞ্জাবে এটি ফসলের উৎসব। শিখ সম্প্রদায় খালসা প্রতিষ্ঠাও স্মরণ করেন।'),
+    task:copy('Check the community gathering time','सामुदायिक कार्यक्रम का समय देखें','স্থানীয় অনুষ্ঠানের সময় দেখুন'),
+  },
+  hanuman_jayanti: {
+    category:'shared', art:'book', subtitle:devotion, puja:'hanuman',
+    title:copy('Hanuman Jayanti','हनुमान जयंती','হনুমান জয়ন্তী'),
+    detail:copy('Devotees honour Hanuman with prayer and readings. Regional dates vary.','भक्त प्रार्थना और पाठ से हनुमान की पूजा करते हैं। क्षेत्र के अनुसार तिथि बदलती है।','ভক্তরা পাঠ ও প্রার্থনা করে হনুমানকে স্মরণ করেন। অঞ্চলভেদে তারিখ আলাদা হয়।'),
+    task:copy('Choose a reading for Hanuman','हनुमान के लिए पाठ चुनें','হনুমানের জন্য পাঠ বেছে নিন'),
+  },
+  onam: {
+    category:'malayali', art:'lotus', subtitle:harvest, aliases:'thiruvonam',
+    title:copy('Onam','ओणम','ওনাম'),
+    detail:copy('Flower patterns called pookalam and a shared sadya meal are common parts of Onam in Kerala.','केरल में ओणम पर फूलों की पूकलम और सद्या भोज की परंपरा है।','কেরলে ওনামে ফুলের পুক্কালম আর সবার সঙ্গে সাদ্য ভোজের চল আছে।'),
+    task:copy('Arrange flowers for the pookalam','पूकलम के लिए फूल जुटाएँ','পুক্কালমের ফুল জোগাড় করুন'),
+  },
+  raja_sankranti: {
+    category:'odia', art:'lotus', subtitle:family,
+    title:copy('Raja Sankranti','रज संक्रांति','রজ সংক্রান্তি'),
+    detail:copy('In Odisha, Raja marks a seasonal pause in farm work. Swings and poda pitha are familiar parts of the festival.','ओडिशा में रज पर खेती के काम में विराम होता है। झूले और पोड़ पीठा इस पर्व से जुड़े हैं।','ওড়িশায় রজ উৎসবে চাষের কাজে বিরতি থাকে। দোলনা আর পোড় পিঠা এই উৎসবের অঙ্গ।'),
+    task:copy('Plan a family gathering','परिवार के मिलन का समय तय करें','পারিবারিক মিলনের সময় ঠিক করুন'),
+  },
   smarta_ekadashi: {
+    puja:'vishnu',
     category: 'vrat', art: 'lotus',
     title: copy('Ekadashi', 'एकादशी', 'একাদশী'),
     subtitle: copy('Vishnu · Smarta vrat', 'विष्णु · स्मार्त व्रत', 'বিষ্ণু · স্মার্ত ব্রত'),
@@ -33,6 +97,7 @@ export const catalog: Record<string, Observance> = {
     task: copy('Check the observance and parana times in your tradition', 'अपने मत के अनुसार व्रत और पारण का समय जाँचें', 'আপনার রীতি অনুযায়ী ব্রত ও পারণের সময় দেখে নিন'),
   },
   pradosha: {
+    puja:'shiva',
     category: 'vrat', art: 'diya',
     title: copy('Pradosh Vrat', 'प्रदोष व्रत', 'প্রদোষ ব্রত'),
     subtitle: copy('Shiva · Evening worship', 'शिव · संध्या पूजा', 'শিব · সন্ধ্যাপূজা'),
@@ -55,6 +120,7 @@ export const catalog: Record<string, Observance> = {
     task: copy('Check moonrise for your town', 'अपने शहर में चंद्रोदय का समय देखें', 'আপনার শহরে চন্দ্রোদয়ের সময় দেখে নিন'),
   },
   lohri: {
+    also:['punjabi'],
     category: 'north', art: 'diya', subtitle: harvest,
     title: copy('Lohri', 'लोहड़ी', 'লোহরি'),
     detail: copy(
@@ -85,6 +151,7 @@ export const catalog: Record<string, Observance> = {
     task: copy('Choose a book or instrument for the puja', 'पूजा के लिए कोई पुस्तक या वाद्य चुनें', 'পূজার জন্য একটি বই বা বাদ্যযন্ত্র বেছে নিন'),
   },
   maha_shivaratri: {
+    puja:'shiva',
     category: 'shared', art: 'diya', subtitle: devotion, aliases: 'mahashivratri shivratri',
     title: copy('Maha Shivaratri', 'महाशिवरात्रि', 'মহাশিবরাত্রি'),
     detail: copy(
@@ -116,6 +183,7 @@ export const catalog: Record<string, Observance> = {
     task: copy('Plan a New Year meal with family', 'परिवार के साथ नववर्ष के भोजन की योजना बनाएँ', 'পরিবারের সঙ্গে নববর্ষের খাওয়াদাওয়ার আয়োজন করুন'),
   },
   rama_navami: {
+    puja:'rama',
     category: 'shared', art: 'book', subtitle: devotion, aliases: 'ram navami',
     title: copy('Rama Navami', 'राम नवमी', 'রামনবমী'),
     detail: copy(
@@ -136,6 +204,7 @@ export const catalog: Record<string, Observance> = {
     task: copy('Choose a way to give within your means', 'अपनी सामर्थ्य के अनुसार दान तय करें', 'সাধ্য অনুযায়ী কী দান করবেন ঠিক করুন'),
   },
   jagannath_rath_yatra: {
+    puja:'jagannath', also:['odia'],
     category: 'shared', art: 'kalash', subtitle: devotion, aliases: 'rathyatra ratha jatra',
     title: copy('Jagannath Rath Yatra', 'जगन्नाथ रथ यात्रा', 'জগন্নাথের রথযাত্রা'),
     detail: copy(
@@ -166,6 +235,7 @@ export const catalog: Record<string, Observance> = {
     task: copy('Make or choose a rakhi', 'राखी बनाएँ या चुनें', 'রাখি তৈরি করুন বা বেছে নিন'),
   },
   krishna_janmashtami: {
+    puja:'krishna',
     category: 'shared', art: 'book', subtitle: devotion,
     title: copy('Krishna Janmashtami', 'कृष्ण जन्माष्टमी', 'কৃষ্ণ জন্মাষ্টমী'),
     detail: copy(
@@ -176,6 +246,7 @@ export const catalog: Record<string, Observance> = {
     task: copy('Choose a Krishna story to share', 'सुनाने के लिए कृष्ण की एक कथा चुनें', 'শোনানোর জন্য কৃষ্ণের একটি গল্প বেছে নিন'),
   },
   ganesh_chaturthi: {
+    also:['marathi','kannada'],
     category: 'shared', art: 'kalash', subtitle: devotion, puja: 'ganesh', aliases: 'ganesha chaturthi',
     title: copy('Ganesh Chaturthi', 'गणेश चतुर्थी', 'গণেশ চতুর্থী'),
     detail: copy(
@@ -186,6 +257,7 @@ export const catalog: Record<string, Observance> = {
     task: copy('Decide on the duration and arrangements for the puja', 'पूजा की अवधि और व्यवस्था तय करें', 'কত দিন পূজা হবে ও কী আয়োজন করবেন ঠিক করুন'),
   },
   durga_ashtami: {
+    puja:'durga',
     category: 'bengali', art: 'lotus', subtitle: devotion, aliases: 'durgashtami mahastami',
     title: copy('Durga Puja · Ashtami', 'दुर्गा पूजा · अष्टमी', 'দুর্গাপূজা · অষ্টমী'),
     detail: copy(
@@ -247,6 +319,7 @@ export const catalog: Record<string, Observance> = {
     task: copy('Agree on a time for siblings to meet', 'भाई-बहनों के मिलने का समय तय करें', 'ভাইবোনেরা কখন মিলিত হবেন ঠিক করুন'),
   },
   chhath_sandhya_arghya: {
+    puja:'surya',
     category: 'north', art: 'lotus',
     title: copy('Chhath Puja', 'छठ पूजा', 'ছটপূজা'),
     subtitle: copy('Evening arghya', 'संध्या अर्घ्य', 'সন্ধ্যার অর্ঘ্য'),

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import express from 'express'
 import {createApi} from './server/api.mjs'
+import {offlineApp} from './scripts/offline-app.mjs'
 
 export default defineConfig(({mode})=>{
   const env={...loadEnv(mode,process.cwd(),''),...process.env}
@@ -18,7 +19,7 @@ export default defineConfig(({mode})=>{
   api.use(createApi(env))
   const mount=server=>{server.middlewares.use('/api',api)}
   return {
-    plugins:[react(),tailwindcss(),{name:'sankh-api',configureServer:mount,configurePreviewServer:mount}],
+    plugins:[react(),tailwindcss(),offlineApp(),{name:'sankh-api',configureServer:mount,configurePreviewServer:mount}],
     server:{port:5173},
     build:{rollupOptions:{output:{manualChunks(id){
       if(id.includes('node_modules/react')||id.includes('node_modules/scheduler')) return 'react'

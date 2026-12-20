@@ -1,4 +1,4 @@
-import {prayers as live} from '../src/live/prayers.js'
+import {catalog as live} from '../src/live/catalog.ts'
 import {prayers as library} from '../src/shlokas/library.ts'
 
 // Keep this public endpoint limited to known translations. No microphone data,
