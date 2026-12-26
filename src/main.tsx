@@ -16,6 +16,7 @@ import {Shlokas, ShlokaDetails} from './shlokas'
 import {CalendarPage} from './calendar'
 import {Profile} from './Profile'
 import {Home} from './Home'
+import {AppUpdate} from './AppUpdate'
 const Live=lazy(()=>import('./live').then(({Live})=>({default:Live})))
 
 function LanguageMenu(){
@@ -100,6 +101,7 @@ function Layout(){
         </div>
       </div>
     </header>
+    <AppUpdate/>
     <main className="wrap" id="content" tabIndex={-1}>
       {!['en','bn','hi'].includes(lang)&&<div className="language-note">
         <Globe size={14}/>{t('Some text is shown in English.','कुछ पाठ अंग्रेज़ी में है।','কিছু লেখা ইংরেজিতে দেখানো হচ্ছে।')}
@@ -127,10 +129,3 @@ function Layout(){
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><BrowserRouter><AppProvider><Layout/></AppProvider></BrowserRouter></StrictMode>)
-
-if(import.meta.env.PROD && 'serviceWorker' in navigator){
-  const register=()=>navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'})
-    .catch(()=>console.warn('SANKH offline storage is unavailable in this browser.'))
-  if(document.readyState==='complete')void register()
-  else window.addEventListener('load',register,{once:true})
-}

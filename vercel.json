@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {"source": "/api/:endpoint", "destination": "/api?endpoint=:endpoint"},
-    {"source": "/((?!api/|assets/|.*\\.).*)", "destination": "/index.html"}
+    {"source": "/((?!api(?:/|$)|assets/|.*\\.).*)", "destination": "/index.html"}
   ],
   "headers": [
     {"source": "/sw.js", "headers": [

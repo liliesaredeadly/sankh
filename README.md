@@ -114,9 +114,15 @@ Set `GEMINI_API_KEY` in the Node server environment. Optionally set `GEMINI_MODE
 
 Open the HTTPS deployment on the phone and tap **Install SANKH** on Home or in Profile. On iPhone or iPad, open the link in Safari, tap **Share**, choose **Add to Home Screen**, enable **Open as Web App** if offered and tap **Add**. On Android, use the install prompt or Chrome’s menu and choose **Install** or **Add to Home screen**.
 
-The first online visit downloads the app, fonts, illustrations, calendar, readings and Live Shloka catalogue. Let that visit finish before going offline. The production service worker stores only build assets. Microphone recognition may depend on the browser’s speech provider. Online search, server voices, AI notes and cloud backups require a network connection. Local plans and personal readings belong to each browser or installed app on its own origin. They do not automatically move over from the ChatGPT-hosted domain. Close old app windows to activate a new release.
+The first online visit downloads the app, fonts, illustrations, calendar, readings and Live Shloka catalogue. Let that visit finish before going offline. The production service worker stores only build assets. Microphone recognition may depend on the browser’s speech provider. Online search, server voices, AI notes and cloud backups require a network connection. Local plans and personal readings belong to each browser or installed app on its own origin. They do not automatically move over from the ChatGPT-hosted domain.
+
+SANKH checks for releases at startup, when you return to the app or reconnect, and every five minutes while the app is visible. A complete new release reloads an idle Home screen automatically. On other screens, finish your chant or save any edits before choosing **Reload to update**. You can also return to Home. Your local plans and saved readings stay on the device. If you installed an earlier version, close and reopen it while online once to pick up the new updater.
 
 ## Vercel
+
+The [GitHub repository](https://github.com/liliesaredeadly/sankh) is linked to the Vercel project `sankh`. Push or merge into `main` to update [the production app](https://sankh.vercel.app/) after a successful build. Other branches are for previews. Check the commit and build status in Vercel's **Deployments** tab. Keep provider credentials in the project's Production environment. No Vercel token is needed in this repository.
+
+### Manual deployment
 
 Use the main project root. [Vercel configuration](vercel.json) builds the Vite application, routes deep links to the app, and dispatches API requests to [the Node function](api/index.mjs). This deployment uses standalone Supabase email sign-in. Leave `VITE_SANKH_SITE` unset. Never forward ChatGPT Sites identity headers as proof of a user’s identity.
 

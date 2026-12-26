@@ -18,6 +18,9 @@ export function offlineApp(){
       const digest=createHash('sha256').update(worker)
       for(const file of files)digest.update(file).update(await readFile(join(dir,file)))
       const version=digest.digest('hex').slice(0,20)
+      const entry=join(dir,'index.html')
+      const html=await readFile(entry,'utf8')
+      await writeFile(entry,html.replace('</head>',`<meta name="sankh-release" content="${version}">\n  </head>`))
       const paths=files.map(file=>'/'+file)
       await writeFile(join(dir,'sw.js'),`const cacheName="sankh-shell-${version}"\nconst paths=${JSON.stringify(paths)}\n`+worker)
     },
