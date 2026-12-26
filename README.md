@@ -122,6 +122,8 @@ SANKH checks for releases at startup, when you return to the app or reconnect, a
 
 The [GitHub repository](https://github.com/liliesaredeadly/sankh) is linked to the Vercel project `sankh`. Push or merge into `main` to update [the production app](https://sankh.vercel.app/) after a successful build. Other branches are for previews. Check the commit and build status in Vercel's **Deployments** tab. Keep provider credentials in the project's Production environment. No Vercel token is needed in this repository.
 
+To verify a release, compare the latest `main` commit with the active production deployment in [Vercel](https://vercel.com/liliesaredeadly/sankh/deployments). Check that [API status](https://sankh.vercel.app/api/status) returns JSON. Only changes to the installed app's files trigger a refresh. Server-only changes take effect on the next online request.
+
 ### Manual deployment
 
 Use the main project root. [Vercel configuration](vercel.json) builds the Vite application and runs the [same packaging script](scripts/package-vercel.mjs) for Git and CLI deployments. It bundles the [Node function](server/vercel.mjs) with the shared TypeScript data, checks that the handler loads, and writes the API and deep-link routes to the Vercel build output. This deployment uses standalone Supabase email sign-in. Leave `VITE_SANKH_SITE` unset. Never forward ChatGPT Sites identity headers as proof of a user’s identity.
@@ -152,3 +154,5 @@ npm run test:e2e
 The unit tests use Node’s TypeScript stripping, simulated Gemini responses and a local in-memory PostgreSQL instance through PGlite. They do not use a remote account. The browser suite uses installed Chrome and Playwright. Set `TEST_BROWSER=msedge` for Edge, or install Chromium with `npx playwright install chromium` and set `TEST_BROWSER=chromium`. Playwright starts a dev server when needed. To test a running production instance set `TEST_URL=http://127.0.0.1:4173`.
 
 The browser tests cover desktop and phone layouts, script rendering, saved preferences, multilingual search, pricing, progress, calendar downloads, and simulated AI error recovery. Live sign-in, email delivery, cloud round trips and real model output need the corresponding project credentials.
+
+After `npm run build`, set `TEST_UPDATES=1` and run `npx playwright test tests/app-updates.spec.ts`. These tests serve two releases locally, take the browser offline and reconnect it, and verify that a pending update preserves an unfinished passage.
