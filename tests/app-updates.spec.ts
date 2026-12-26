@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import express from 'express'
 import {test as base, expect} from '@playwright/test'
 
-type Releases = {origin:string, first:string, next:string, publish:()=>Promise<void>}
+type Releases = {origin:string, first:string, next:string, publish:()=>void}
 const test=base.extend<{releases:Releases}>({
   releases:async({page},use)=>{
     // Serve the same build twice with distinct release IDs. No repository files
@@ -34,10 +34,7 @@ const test=base.extend<{releases:Releases}>({
       await page.addInitScript(()=>{
         sessionStorage.setItem('loads',String(Number(sessionStorage.getItem('loads'))+1))
       })
-      await use({origin,first,next,publish:async()=>{
-        current=next
-        await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()})
-      }})
+      await use({origin,first,next,publish:()=>{current=next}})
     }finally{
       server.close()
       server.closeAllConnections()
@@ -47,7 +44,7 @@ const test=base.extend<{releases:Releases}>({
 
 test.skip(process.env.TEST_UPDATES!=='1','Requires a production build and loopback HTTP server')
 
-test('first install stays put, then idle Home updates once and personal readings work offline',async({page,context,releases})=>{
+test('idle Home updates once on reconnect and personal readings work offline',async({page,context,releases})=>{
   const version=page.locator('meta[name="sankh-release"]')
   await page.goto(releases.origin)
   await expect(page.locator('.dashboard')).toBeVisible()
@@ -58,7 +55,10 @@ test('first install stays put, then idle Home updates once and personal readings
   await page.evaluate(()=>localStorage.setItem('sankh.live.personal.v1',JSON.stringify([{
     id:'personal-update-test',title:'Evening prayer',body:'ॐ शान्तिः',locale:'hi-IN',tradition:'Home',
   }])))
-  await releases.publish()
+  await context.setOffline(true)
+  await page.waitForFunction(()=>!navigator.onLine)
+  releases.publish()
+  await context.setOffline(false)
   await expect(version).toHaveAttribute('content',releases.next,{timeout:20000})
   await expect(page.locator('.dashboard')).toBeVisible()
   expect(await page.evaluate(()=>sessionStorage.getItem('loads'))).toBe('2')
@@ -78,7 +78,8 @@ test('a pending release preserves an unsent passage until the reader accepts the
   const input=page.getByRole('searchbox')
   const draft='ॐ शान्तिः\n'.repeat(25)+'Explain the repetitions.'
   await input.fill(draft)
-  await releases.publish()
+  releases.publish()
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})))
   const update=page.locator('.app-update')
   await expect(update).toBeVisible({timeout:20000})
   await expect(version).toHaveAttribute('content',releases.first)

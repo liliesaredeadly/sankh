@@ -23,12 +23,15 @@ export function AppUpdate(){
       if(document.visibilityState!=='visible')return
       version()
       // A failed check (e.g. a captive portal) leaves the installed app usable.
-      if(navigator.onLine)void registration?.update().catch(()=>{})
+      if(navigator.onLine&&registration&&!registration.installing)void registration.update().catch(()=>{})
+    }
+    function restored(event:PageTransitionEvent){
+      if(event.persisted)check()
     }
     async function register(){
       try{
         registration=await service.register('/sw.js',{scope:'/',updateViaCache:'none'})
-        version()
+        check()
       }catch{
         console.warn('SANKH offline storage is unavailable in this browser.')
       }
@@ -38,6 +41,7 @@ export function AppUpdate(){
     if(document.readyState==='complete')void register()
     else window.addEventListener('load',register,{once:true})
     window.addEventListener('online',check)
+    window.addEventListener('pageshow',restored)
     document.addEventListener('visibilitychange',check)
     const timer=window.setInterval(check,5*60*1000)
     return ()=>{
@@ -45,6 +49,7 @@ export function AppUpdate(){
       service.removeEventListener('controllerchange',version)
       window.removeEventListener('load',register)
       window.removeEventListener('online',check)
+      window.removeEventListener('pageshow',restored)
       document.removeEventListener('visibilitychange',check)
       window.clearInterval(timer)
     }
