@@ -1,5 +1,5 @@
 import express from 'express'
-import {createApi} from '../server/api.mjs'
+import {createApi} from './api.mjs'
 
 // This standalone deployment uses Supabase email sign-in. The ChatGPT Sites
 // adapter and its platform-specific identity headers are never used here.

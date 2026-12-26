@@ -1,7 +1,7 @@
 import {once} from 'node:events'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {vercelApp} from '../api/index.mjs'
+import {vercelApp} from '../server/vercel.mjs'
 
 const env = {
   GEMINI_API_KEY:'test-gemini', ELEVENLABS_API_KEY:'test-voice',

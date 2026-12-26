@@ -2,9 +2,10 @@
 // contains only the public build and a bundled, server-only Node handler.
 import {build} from 'esbuild'
 import {mkdir,readFile,writeFile,readdir,copyFile} from 'node:fs/promises'
-import {join,dirname} from 'node:path'
+import {join,dirname,resolve} from 'node:path'
+import {createRequire} from 'node:module'
 
-const root='.cache/vercel-release/sankh'
+const root=process.argv.includes('--vercel')?'.':'.cache/vercel-release/sankh'
 const output=join(root,'.vercel/output')
 const handler=join(output,'functions/api.func')
 const config=JSON.parse(await readFile('vercel.json','utf8'))
@@ -24,10 +25,13 @@ for(const name of names){
   await copyFile(join('dist',name),target)
 }
 await build({
-  entryPoints:['api/index.mjs'],bundle:true,platform:'node',target:'node22',
+  entryPoints:['server/vercel.mjs'],bundle:true,platform:'node',target:'node22',
   format:'cjs',outfile:join(handler,'server.cjs'),minify:true,legalComments:'inline',
 })
 await writeFile(join(handler,'index.cjs'),"module.exports = require('./server.cjs').default\n")
+// Fail the build if the deployed entry point cannot load its dependencies.
+const app=createRequire(import.meta.url)(resolve(handler,'index.cjs'))
+if(typeof app!=='function')throw Error('The packaged API handler failed to load')
 await json(join(handler,'.vc-config.json'),{
   runtime:'nodejs24.x',handler:'index.cjs',launcherType:'Nodejs',shouldAddHelpers:false,
 })

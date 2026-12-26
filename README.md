@@ -124,7 +124,7 @@ The [GitHub repository](https://github.com/liliesaredeadly/sankh) is linked to t
 
 ### Manual deployment
 
-Use the main project root. [Vercel configuration](vercel.json) builds the Vite application, routes deep links to the app, and dispatches API requests to [the Node function](api/index.mjs). This deployment uses standalone Supabase email sign-in. Leave `VITE_SANKH_SITE` unset. Never forward ChatGPT Sites identity headers as proof of a user’s identity.
+Use the main project root. [Vercel configuration](vercel.json) builds the Vite application and runs the [same packaging script](scripts/package-vercel.mjs) for Git and CLI deployments. It bundles the [Node function](server/vercel.mjs) with the shared TypeScript data, checks that the handler loads, and writes the API and deep-link routes to the Vercel build output. This deployment uses standalone Supabase email sign-in. Leave `VITE_SANKH_SITE` unset. Never forward ChatGPT Sites identity headers as proof of a user’s identity.
 
 1. Sign in with the Vercel CLI, select the intended team, and link the project. Configure the optional provider keys in **Settings → Environment Variables** for Production. Only the Supabase URL and publishable key may use the `VITE_` prefix. Check the Supabase redirect allowlist for the new HTTPS profile URL.
 2. Run `vercel deploy --prod` from the project root. Keep the environment files, test fixtures, local outputs and the separate Live prototype out of the upload with [the ignore list](.vercelignore).
